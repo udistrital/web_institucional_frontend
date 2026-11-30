@@ -29,7 +29,7 @@ type DrupalSedeResource = {
   };
   relationships?: {
     field_imagen?: {
-      data?: DrupalImageReference[] | null;
+      data?: DrupalImageReference | DrupalImageReference[] | null;
     } | null;
   };
 };
@@ -74,7 +74,8 @@ function mapSede(
   index: number,
 ): Sede {
   const attributes = resource.attributes;
-  const imageReference = resource.relationships?.field_imagen?.data?.[0];
+  const imageData = resource.relationships?.field_imagen?.data;
+  const imageReference = Array.isArray(imageData) ? imageData[0] : imageData;
   const imageFile = included.find(
     (item) => item.type === "file--file" && item.id === imageReference?.id,
   );
