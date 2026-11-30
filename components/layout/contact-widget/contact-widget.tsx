@@ -1,16 +1,7 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import styles from "./contact-widget.module.css"
-
-function CommunicationsIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-      <path d="M7.5 15.5a5.5 5.5 0 0 1 0-7M4.5 18.5a9.75 9.75 0 0 1 0-13M16.5 8.5a5.5 5.5 0 0 1 0 7M19.5 5.5a9.75 9.75 0 0 1 0 13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-      <circle cx="12" cy="12" r="2.25" fill="currentColor" />
-    </svg>
-  )
-}
 
 function ChatIcon() {
   return (
@@ -39,20 +30,129 @@ function BotIcon() {
   )
 }
 
+function CloseIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+      <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function SendIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+      <path d="m21 3-7.5 18-3.5-7-7-3.5L21 3Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M10 14 21 3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 export default function ContactWidget() {
   const [isOpen, setIsOpen] = useState(false)
+  const [isChatOpen, setIsChatOpen] = useState(false)
+  const wasChatOpen = useRef(false)
 
   useEffect(() => {
     function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") setIsOpen(false)
+      if (event.key === "Escape") {
+        setIsOpen(false)
+        setIsChatOpen(false)
+      }
     }
 
     document.addEventListener("keydown", closeOnEscape)
     return () => document.removeEventListener("keydown", closeOnEscape)
   }, [])
 
+  useEffect(() => {
+    const root = document.documentElement
+    let closeAnimation: number | undefined
+
+    if (isChatOpen) {
+      root.dataset.chatOpen = "true"
+    } else if (wasChatOpen.current) {
+      root.dataset.chatOpen = "closing"
+      closeAnimation = window.setTimeout(() => {
+        if (root.dataset.chatOpen === "closing") {
+          delete root.dataset.chatOpen
+        }
+      }, 420)
+    } else {
+      delete root.dataset.chatOpen
+    }
+
+    wasChatOpen.current = isChatOpen
+
+    return () => {
+      if (closeAnimation !== undefined) {
+        window.clearTimeout(closeAnimation)
+      }
+    }
+  }, [isChatOpen])
+
   return (
-    <div className={styles.widget}>
+    <div className={`${styles.widget} ${isOpen ? styles.menuLayer : ""}`}>
+      {isChatOpen && (
+        <section
+          className={styles.chatPanel}
+          role="dialog"
+          aria-label="Chatbot de la Universidad Distrital"
+        >
+          <header className={styles.chatHeader}>
+            <span className={styles.chatBotIcon}><BotIcon /></span>
+            <span className={styles.chatHeading}>
+              <strong>Asistente virtual</strong>
+              <small>Universidad Distrital</small>
+            </span>
+            <button
+              type="button"
+              className={styles.closeChat}
+              aria-label={isOpen ? "Cerrar opciones de contacto" : "Abrir opciones de contacto"}
+              aria-expanded={isOpen}
+              aria-controls="contact-options"
+              onClick={() => setIsOpen((open) => !open)}
+            >
+              <ChatIcon />
+            </button>
+            <button
+              type="button"
+              className={styles.closeChat}
+              aria-label="Cerrar chatbot"
+              onClick={() => {
+                setIsOpen(false)
+                setIsChatOpen(false)
+              }}
+            >
+              <CloseIcon />
+            </button>
+          </header>
+          <div className={styles.chatMessages} aria-live="polite">
+            <span className={styles.chatDate}>HOY</span>
+            <p className={styles.botMessage}>
+              ¡Hola! 👋 Soy el asistente virtual de la Universidad Distrital.
+              ¿En qué puedo ayudarte?
+              <small>Ahora</small>
+            </p>
+            <p className={`${styles.botMessage} ${styles.secondMessage}`}>
+              Puedes consultarme sobre programas académicos, admisiones y
+              servicios.
+              <small>Ahora</small>
+            </p>
+          </div>
+          <form className={styles.chatComposer} onSubmit={(event) => event.preventDefault()}>
+            <input
+              type="text"
+              aria-label="Escribe tu mensaje"
+              placeholder="Escribe tu mensaje..."
+              disabled
+            />
+            <button type="submit" aria-label="Enviar mensaje" disabled>
+              <SendIcon />
+            </button>
+          </form>
+        </section>
+      )}
+
       <div
         id="contact-options"
         className={`${styles.menu} ${isOpen ? styles.menuOpen : ""}`}
@@ -70,10 +170,18 @@ export default function ContactWidget() {
           <span className={`${styles.itemIcon} ${styles.whatsapp}`}><WhatsappIcon /></span>
           <span>WhatsApp</span>
         </a>
-        <a className={styles.menuItem} href="#chatbot" tabIndex={isOpen ? 0 : -1}>
+        <button
+          type="button"
+          className={styles.menuItem}
+          tabIndex={isOpen ? 0 : -1}
+          onClick={() => {
+            setIsOpen(false)
+            setIsChatOpen(true)
+          }}
+        >
           <span className={styles.itemIcon}><BotIcon /></span>
           <span>Chatbot</span>
-        </a>
+        </button>
       </div>
 
       <button
@@ -81,10 +189,30 @@ export default function ContactWidget() {
         className={styles.toggle}
         aria-expanded={isOpen}
         aria-controls="contact-options"
-        aria-label={isOpen ? "Cerrar opciones de contacto" : "Abrir opciones de contacto"}
-        onClick={() => setIsOpen((open) => !open)}
+        aria-label={
+          isChatOpen
+            ? "Cerrar chatbot"
+            : isOpen
+              ? "Cerrar opciones de contacto"
+              : "Abrir opciones de contacto"
+        }
+        onClick={() => {
+          if (isChatOpen) {
+            setIsOpen(false)
+            setIsChatOpen(false)
+          } else {
+            setIsOpen((open) => !open)
+          }
+        }}
       >
-        <CommunicationsIcon />
+        {isChatOpen ? <CloseIcon /> : <ChatIcon />}
+        <span className={styles.toggleLabel} aria-hidden="true">
+          {isChatOpen
+            ? "Cerrar chatbot"
+            : isOpen
+              ? "Cerrar contacto"
+              : "Abrir contacto"}
+        </span>
       </button>
     </div>
   )

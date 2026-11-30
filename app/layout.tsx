@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Lato, Montserrat } from "next/font/google";
 import ScrollToTop from "@/components/layout/scroll-to-top/scroll-to-top";
 import ContactWidget from "@/components/layout/contact-widget/contact-widget";
+import AccessibilityToolbar from "@/components/layout/accessibility-toolbar/accessibility-toolbar";
 import Footer from "@/components/layout/footer/footer";
 import FooterReveal from "@/components/layout/footer/footer-reveal";
 import HeaderContainer from "@/components/layout/header/header-container";
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </FooterReveal>
         <ContactWidget />
         <ScrollToTop />
+        <AccessibilityToolbar />
       </body>
     </html>
   );
