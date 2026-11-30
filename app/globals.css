@@ -75,6 +75,7 @@
 
 html {
   scroll-behavior: smooth;
+  font-size: 100%;
 }
 
 body {
@@ -215,4 +216,17 @@ h2 {
 /* ---- Encabezados h3: siempre bold (un escalón bajo h1/h2) ---- */
 h3 {
   font-weight: 700;
+}
+
+html[data-high-contrast="true"] body,
+html[data-high-contrast="true"] body
+  :not(svg):not(path):not(img):not(video):not(iframe) {
+  background-color: #000 !important;
+  border-color: #fff !important;
+  color: #fff !important;
+}
+
+html[data-high-contrast="true"] body a {
+  color: #ff0 !important;
+  text-decoration: underline !important;
 }

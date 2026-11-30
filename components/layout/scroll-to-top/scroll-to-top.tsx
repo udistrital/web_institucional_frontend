@@ -61,6 +61,9 @@ export default function ScrollToTop({ threshold = 300 }: ScrollToTopProps) {
       onClick={scrollToTop}
     >
       <ArrowUpIcon />
+      <span className={styles.label} aria-hidden="true">
+        Volver arriba
+      </span>
     </button>
   );
 }
