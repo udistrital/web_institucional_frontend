@@ -20,6 +20,7 @@ const publicRoutes = [
   "/perfiles/aspirantes/",
   "/perfiles/educadores/",
   "/perfiles/estudiantes/",
+  "/sedes/",
   "/ti/",
 ] as const;
 
