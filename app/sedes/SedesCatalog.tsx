@@ -6,7 +6,13 @@ import { normalizarBusqueda } from "@/lib/filtros";
 import type { Sede } from "@/services/sedes";
 import styles from "./page.module.css";
 
-export default function SedesCatalog({ sedes }: { sedes: Sede[] }) {
+export default function SedesCatalog({
+  noDisponible,
+  sedes,
+}: {
+  noDisponible: boolean;
+  sedes: Sede[];
+}) {
   const [busqueda, setBusqueda] = useState("");
   const [mapasAbiertos, setMapasAbiertos] = useState<Set<string>>(
     () => new Set(),
@@ -84,7 +90,15 @@ export default function SedesCatalog({ sedes }: { sedes: Sede[] }) {
         </p>
       </div>
 
-      {sedesFiltradas.length ? (
+      {noDisponible ? (
+        <div className={styles.emptyState} role="alert">
+          <h3>Sedes no disponibles</h3>
+          <p>
+            No fue posible consultar las sedes en este momento. Intenta de
+            nuevo más tarde.
+          </p>
+        </div>
+      ) : sedesFiltradas.length ? (
         <ul className={styles.grid}>
           {sedesFiltradas.map((sede) => {
             const mapUrl = `https://www.google.com/maps?q=${encodeURIComponent(`${sede.direccion}, Colombia`)}&output=embed`;

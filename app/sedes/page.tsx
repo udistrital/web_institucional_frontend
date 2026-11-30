@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import BreadCrumbs from "@/components/common/bread-crumbs/bread-crumbs";
 import PageHero from "@/components/common/page-hero";
-import { getSedes } from "@/services/sedes";
+import { cargarSedes } from "@/services/sedes";
 import SedesCatalog from "./SedesCatalog";
 import styles from "./page.module.css";
 
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default async function SedesPage() {
-  const sedes = await getSedes();
+  const { sedes, noDisponible } = await cargarSedes();
   return (
     <main className={styles.page}>
       <PageHero
@@ -24,7 +24,7 @@ export default async function SedesPage() {
         }}
       />
       <BreadCrumbs variant="onDark" />
-      <SedesCatalog sedes={sedes} />
+      <SedesCatalog noDisponible={noDisponible} sedes={sedes} />
     </main>
   );
 }

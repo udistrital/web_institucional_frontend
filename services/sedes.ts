@@ -49,6 +49,11 @@ type DrupalSedesResponse = {
   included?: DrupalIncludedFile[];
 };
 
+export type ResultadoSedes = {
+  sedes: Sede[];
+  noDisponible: boolean;
+};
+
 function formatDate(value: string | null | undefined): string {
   if (!value) return "No especificada";
 
@@ -87,7 +92,7 @@ function mapSede(
   };
 }
 
-export async function getSedes(): Promise<Sede[]> {
+async function getSedes(): Promise<Sede[]> {
   const apiUrl = new URL("/jsonapi/node/sedes", getServerBaseUrl());
   apiUrl.searchParams.set("filter[status]", "1");
   apiUrl.searchParams.set("include", "field_imagen");
@@ -100,4 +105,19 @@ export async function getSedes(): Promise<Sede[]> {
   return (json.data ?? []).map((resource, index) =>
     mapSede(resource, included, index),
   );
+}
+
+export async function cargarSedes(): Promise<ResultadoSedes> {
+  try {
+    return {
+      sedes: await getSedes(),
+      noDisponible: false,
+    };
+  } catch (error) {
+    console.error("No se pudieron cargar las sedes desde Drupal:", error);
+    return {
+      sedes: [],
+      noDisponible: true,
+    };
+  }
 }
