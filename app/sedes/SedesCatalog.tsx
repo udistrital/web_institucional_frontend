@@ -104,7 +104,7 @@ export default function SedesCatalog({
             const mapUrl = `https://www.google.com/maps?q=${encodeURIComponent(`${sede.direccion}, Colombia`)}&output=embed`;
 
             return (
-              <li className={styles.card} key={sede.nombre}>
+              <li className={styles.card} key={sede.id}>
                 <div className={styles.cardBody}>
                   <h3>{sede.nombre}</h3>
                   <dl className={styles.details}>
