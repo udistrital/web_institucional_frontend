@@ -5,7 +5,9 @@ import { createPortal } from "react-dom";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { Integrante } from "@/services/integrantes";
-import styles from "./page.module.css";
+import styles from "./perfiles.module.css";
+
+export type VariantePerfil = "tarjeta" | "destacado";
 
 function getIniciales(nombre: string) {
   const palabras = nombre.trim().split(/\s+/);
@@ -20,11 +22,25 @@ function toParrafos(texto: string) {
     .filter(Boolean);
 }
 
-type IntegranteCardProps = {
-  integrante: Integrante;
+type PerfilCardProps = {
+  perfil: Integrante;
+  /**
+   * `tarjeta`: tarjeta compacta; la trayectoria se abre en un modal.
+   * `destacado`: bloque grande con la trayectoria visible junto a la foto.
+   */
+  variante?: VariantePerfil;
+  /** Si es `false` no se muestra la trayectoria (ni el botón ni el texto). */
+  mostrarTrayectoria?: boolean;
+  /** Rótulo sobre el cargo en la variante `tarjeta`. */
+  etiquetaPuesto?: string;
 };
 
-export default function IntegranteCard({ integrante }: IntegranteCardProps) {
+export default function PerfilCard({
+  perfil,
+  variante = "tarjeta",
+  mostrarTrayectoria = true,
+  etiquetaPuesto = "Cargo",
+}: PerfilCardProps) {
   const [isOpen, setIsOpen] = useState(false);
   const reduceMotion = useReducedMotion();
   const titleId = useId();
@@ -34,8 +50,9 @@ export default function IntegranteCard({ integrante }: IntegranteCardProps) {
     () => false,
   );
 
-  const parrafos = integrante.descripcion ? toParrafos(integrante.descripcion) : [];
-  const tieneBio = parrafos.length > 0;
+  const parrafos = perfil.descripcion ? toParrafos(perfil.descripcion) : [];
+  const tieneBio = mostrarTrayectoria && parrafos.length > 0;
+  const modalActivo = variante === "tarjeta" && tieneBio;
 
   // Bloquear scroll del body mientras la modal está abierta
   useEffect(() => {
@@ -56,17 +73,49 @@ export default function IntegranteCard({ integrante }: IntegranteCardProps) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isOpen]);
 
-  const foto = integrante.imageUrl ? (
+  if (variante === "destacado") {
+    return (
+      <article className={styles.destacado}>
+        <div className={styles.destacadoImage}>
+          {perfil.imageUrl ? (
+            <Image
+              src={perfil.imageUrl}
+              alt={perfil.imageAlt}
+              fill
+              sizes="(max-width: 820px) 100vw, 22rem"
+              className={styles.destacadoImageInner}
+            />
+          ) : (
+            <span className={styles.destacadoFallback} aria-hidden="true">
+              {getIniciales(perfil.nombre)}
+            </span>
+          )}
+        </div>
+        <div className={styles.destacadoBody}>
+          {perfil.puesto && <p className={styles.destacadoRole}>{perfil.puesto}</p>}
+          <h3 className={styles.destacadoName}>{perfil.nombre}</h3>
+          {tieneBio &&
+            parrafos.map((parrafo, index) => (
+              <p key={index} className={styles.destacadoText}>
+                {parrafo}
+              </p>
+            ))}
+        </div>
+      </article>
+    );
+  }
+
+  const foto = perfil.imageUrl ? (
     <Image
-      src={integrante.imageUrl}
-      alt={integrante.imageAlt}
+      src={perfil.imageUrl}
+      alt={perfil.imageAlt}
       fill
       sizes="(max-width: 720px) 100vw, (max-width: 1100px) 50vw, 33vw"
       className={styles.image}
     />
   ) : (
     <span className={styles.imageFallback} aria-hidden="true">
-      {getIniciales(integrante.nombre)}
+      {getIniciales(perfil.nombre)}
     </span>
   );
 
@@ -76,19 +125,20 @@ export default function IntegranteCard({ integrante }: IntegranteCardProps) {
         <div className={styles.cardImage}>{foto}</div>
 
         <div className={styles.cardBody}>
-          <h3>{integrante.nombre}</h3>
-          {integrante.puesto && (
+          <h3>{perfil.nombre}</h3>
+          {perfil.puesto && (
             <p className={styles.puesto}>
-              <span>Representación</span>
-              {integrante.puesto}
+              <span>{etiquetaPuesto}</span>
+              {perfil.puesto}
             </p>
           )}
 
-          {tieneBio && (
+          {modalActivo && (
             <button
               type="button"
               className={styles.bioTrigger}
               onClick={() => setIsOpen(true)}
+              aria-haspopup="dialog"
             >
               Ver trayectoria
               <span aria-hidden="true">→</span>
@@ -97,7 +147,8 @@ export default function IntegranteCard({ integrante }: IntegranteCardProps) {
         </div>
       </article>
 
-      {mounted &&
+      {modalActivo &&
+        mounted &&
         createPortal(
           <AnimatePresence>
             {isOpen && (
@@ -144,10 +195,10 @@ export default function IntegranteCard({ integrante }: IntegranteCardProps) {
                     <div className={styles.modalAvatar}>{foto}</div>
                     <div>
                       <h2 id={titleId} className={styles.modalName}>
-                        {integrante.nombre}
+                        {perfil.nombre}
                       </h2>
-                      {integrante.puesto && (
-                        <p className={styles.modalPuesto}>{integrante.puesto}</p>
+                      {perfil.puesto && (
+                        <p className={styles.modalPuesto}>{perfil.puesto}</p>
                       )}
                     </div>
                   </header>

@@ -38,7 +38,7 @@ async function HomeContent() {
         <QuickLinksSection />
       </RevealSection>
       <RevealSection delay={0.04}>
-        <FacultiesSection faculties={faculties} />
+        <FacultiesSection faculties={faculties} cta={{ label: "Ver facultades", href: "/facultades" }} />
       </RevealSection>
       <RevealSection delay={0.04}>
         <NewsSection news={news} events={events} />

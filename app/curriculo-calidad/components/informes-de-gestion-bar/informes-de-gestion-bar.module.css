@@ -1,0 +1,72 @@
+.wrapper { margin: 1.5rem 0 0; }
+
+.bar {
+  align-items: center;
+  background: #fff;
+  border: 1px solid #deded9;
+  border-left: 4px solid var(--institutional-red);
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+}
+
+.title {
+  color: #202124;
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: var(--fs-md);
+  font-weight: 800;
+  margin: 0;
+}
+
+.updatedAt {
+  color: #666;
+  font-size: var(--fs-xs);
+  margin: 0.2rem 0 0;
+}
+
+.openLink {
+  background: var(--institutional-red);
+  border-radius: 999px;
+  color: #fff;
+  flex-shrink: 0;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  padding: 0.45rem 0.85rem;
+  text-decoration: none;
+}
+
+.openLink:hover { background: #6f1010; }
+
+.filters {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.filterLabel {
+  color: #555;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.yearSelect {
+  appearance: none;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%238c1919' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 0.65rem center;
+  background-size: 0.7rem;
+  border: 1px solid #bdbdb7;
+  border-radius: 0.35rem;
+  color: #333;
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  min-width: 7rem;
+  padding: 0.4rem 1.75rem 0.4rem 0.6rem;
+}
+
+@media (max-width: 600px) {
+  .bar { align-items: flex-start; flex-direction: column; }
+  .openLink { align-self: stretch; text-align: center; }
+}
