@@ -1,8 +1,15 @@
 import "server-only";
 
 import { absolutizarHtml, fetchJson, getPublicBaseUrl, getServerBaseUrl, resolveUrl } from "./api";
+import { slugFiltro } from "@/lib/filtros";
 
-const ABOUT_US_UUID = "92b8703e-c8fd-4447-92a1-223ef1a0bd4d";
+/**
+ * El nodo "aboutus" de inicio se identifica por el término de
+ * `field_publicacion_realizada_por` (vocabulario `area`), no por su UUID, que
+ * cambia entre entornos. Se compara por slug, así que no importan acentos ni
+ * mayúsculas.
+ */
+const PUBLICADO_POR_SLUG = "curriculo-y-calidad";
 
 type FileReference = {
   id?: string;
@@ -18,6 +25,9 @@ type Resource = {
   relationships?: {
     field_hero_imagen?: { data?: FileReference | null };
     field_sobre_nostros_imagen?: { data?: FileReference | null };
+    field_publicacion_realizada_por?: {
+      data?: { id?: string } | { id?: string }[] | null;
+    };
   };
 };
 
@@ -29,11 +39,11 @@ type RichText = {
 type FileResource = {
   type?: string;
   id?: string;
-  attributes?: { uri?: { url?: string } };
+  attributes?: { uri?: { url?: string }; name?: string };
 };
 
 type AboutUsResponse = {
-  data?: Resource;
+  data?: Resource[];
   included?: FileResource[];
 };
 
@@ -62,14 +72,29 @@ function getFileUrl(
 }
 
 export async function getCurriculoCalidadPage(): Promise<CurriculoCalidadPage | null> {
-  const url = new URL(
-    `/jsonapi/node/aboutus/${ABOUT_US_UUID}`,
-    getServerBaseUrl(),
+  const url = new URL("/jsonapi/node/aboutus", getServerBaseUrl());
+  url.searchParams.set("filter[status]", "1");
+  url.searchParams.set(
+    "include",
+    "field_hero_imagen,field_sobre_nostros_imagen,field_publicacion_realizada_por",
   );
-  url.searchParams.set("include", "field_hero_imagen,field_sobre_nostros_imagen");
 
   const response = await fetchJson<AboutUsResponse>(url);
-  const resource = response.data;
+
+  const nombreTermino = (id: string | undefined) => {
+    if (!id) return null;
+    const term = response.included?.find(
+      (item) => item.type?.startsWith("taxonomy_term--") && item.id === id,
+    );
+    return term?.attributes?.name ?? null;
+  };
+
+  const resource = (response.data ?? []).find((nodo) => {
+    const data = nodo.relationships?.field_publicacion_realizada_por?.data;
+    const refs = Array.isArray(data) ? data : data ? [data] : [];
+    return refs.some((ref) => slugFiltro(nombreTermino(ref.id)) === PUBLICADO_POR_SLUG);
+  });
+
   const attributes = resource?.attributes;
   const relationships = resource?.relationships;
 
