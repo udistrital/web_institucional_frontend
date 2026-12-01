@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import styles from "./page.module.css";
 import BreadCrumbs from "@/components/common/bread-crumbs/bread-crumbs";
 import { getIntegrantes } from "@/services/integrantes";
-import IntegranteCard from "./integrante-card";
+import PerfilCard from "@/components/common/perfiles/perfil-card";
 
 export const metadata: Metadata = {
   title: "Integrantes",
@@ -48,7 +48,7 @@ export default async function IntegrantesPage() {
           <ul className={styles.grid}>
             {integrantes.map((integrante) => (
               <li key={integrante.id}>
-                <IntegranteCard integrante={integrante} />
+                <PerfilCard etiquetaPuesto="Representación" perfil={integrante} />
               </li>
             ))}
           </ul>

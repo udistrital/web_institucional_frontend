@@ -10,13 +10,17 @@ import type { Faculty } from "@/types/domain";
 
 type FacultiesSectionProps = {
   faculties?: Faculty[] | null;
+  /** Título del encabezado. Por defecto: "Nuestras Facultades". */
+  title?: string;
+  /** Botón del encabezado. Se oculta si no se define. */
+  cta?: { label: string; href: string };
 };
 
 function isRenderableFaculty(faculty: Faculty | null | undefined): faculty is Faculty {
   return Boolean(faculty?.title && faculty?.href);
 }
 
-export default function FacultiesSection({ faculties }: FacultiesSectionProps) {
+export default function FacultiesSection({ faculties, title = "Nuestras Facultades", cta }: FacultiesSectionProps) {
   const [start, setStart] = useState(0);
   const availableFaculties = (Array.isArray(faculties) ? faculties : []).filter(isRenderableFaculty);
   const facultyCount = availableFaculties.length;
@@ -36,8 +40,8 @@ export default function FacultiesSection({ faculties }: FacultiesSectionProps) {
     return (
       <section className={styles["faculties-section"]} aria-labelledby="faculties-title">
         <div className={styles["faculties-intro"]}>
-          <h2 id="faculties-title">Nuestras Facultades</h2>
-          <Button href="/facultades" variant="white">Ver facultades</Button>
+          <h2 id="faculties-title">{title}</h2>
+          {cta && <Button href={cta.href} variant="white">{cta.label}</Button>}
         </div>
         <div className={styles["faculties-empty-state"]} role="status" aria-live="polite">
           <h3>Información no disponible</h3>
@@ -50,8 +54,8 @@ export default function FacultiesSection({ faculties }: FacultiesSectionProps) {
   return (
     <section className={styles["faculties-section"]} aria-labelledby="faculties-title">
       <div className={styles["faculties-intro"]}>
-        <h2 id="faculties-title">Nuestras Facultades</h2>
-        <Button href="/facultades" variant="white">Ver facultades</Button>
+        <h2 id="faculties-title">{title}</h2>
+        {cta && <Button href={cta.href} variant="white">{cta.label}</Button>}
       </div>
       <div className={styles["faculties-desktop-curtain"]}>
         <div className={styles["faculty-curtain-track"]}>

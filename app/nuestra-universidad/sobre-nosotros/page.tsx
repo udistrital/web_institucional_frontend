@@ -4,6 +4,7 @@ import Image from "next/image";
 import styles from "./page.module.css";
 import BreadCrumbs from "@/components/common/bread-crumbs/bread-crumbs";
 import PageHero from "@/components/common/page-hero";
+import PerfilCard from "@/components/common/perfiles/perfil-card";
 import SectionTabs from "@/components/common/section-tabs/section-tabs";
 import { getRector } from "@/services/integrantes";
 import HistoriaTimeline from "./historia-timeline";
@@ -32,21 +33,8 @@ export const metadata: Metadata = {
     "Conoce las funciones misionales, los directivos, la historia y los símbolos de la Universidad Distrital Francisco José de Caldas.",
 };
 
-function getIniciales(nombre: string) {
-  const palabras = nombre.trim().split(/\s+/);
-  return palabras.slice(0, 2).map((p) => p.charAt(0)).join("").toUpperCase() || "UD";
-}
-
-function toParrafos(texto: string) {
-  return texto
-    .split(/\r?\n/)
-    .map((linea) => linea.trim())
-    .filter(Boolean);
-}
-
 export default async function SobreNosotrosPage() {
   const rector = await getRector();
-  const rectorParrafos = rector?.descripcion ? toParrafos(rector.descripcion) : [];
 
   /* 1. Funciones misionales */
   const funcionesPanel: ReactNode = (
@@ -105,31 +93,11 @@ export default async function SobreNosotrosPage() {
       </div>
 
       {rector && (
-        <div className={styles.rectorCard}>
-          <div className={styles.rectorImage}>
-            {rector.imageUrl ? (
-              <Image
-                src={rector.imageUrl}
-                alt={rector.imageAlt}
-                fill
-                sizes="(max-width: 820px) 100vw, 22rem"
-                className={styles.rectorImageInner}
-              />
-            ) : (
-              <span className={styles.rectorFallback} aria-hidden="true">
-                {getIniciales(rector.nombre)}
-              </span>
-            )}
-          </div>
-          <div className={styles.rectorBody}>
-            <p className={styles.rectorRole}>{rector.puesto || "Rector"}</p>
-            <h3 className={styles.rectorName}>{rector.nombre}</h3>
-            {rectorParrafos.map((parrafo, index) => (
-              <p key={index} className={styles.rectorText}>
-                {parrafo}
-              </p>
-            ))}
-          </div>
+        <div className={styles.rectorWrap}>
+          <PerfilCard
+            perfil={{ ...rector, puesto: rector.puesto || "Rector" }}
+            variante="destacado"
+          />
         </div>
       )}
 

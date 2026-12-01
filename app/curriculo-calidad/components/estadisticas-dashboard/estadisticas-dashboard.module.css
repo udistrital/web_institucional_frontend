@@ -1,0 +1,205 @@
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* ---- Banda superior con el semestre y el selector ---- */
+.banda {
+  align-items: center;
+  background:
+    radial-gradient(26rem 14rem at 100% 0%, rgb(253 180 0 / 22%), transparent 70%),
+    linear-gradient(135deg, #8c1919 0%, #5f1010 100%);
+  border-radius: 0.5rem;
+  box-shadow: 0 12px 28px rgb(95 16 16 / 25%);
+  color: #fff;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  justify-content: space-between;
+  padding: clamp(1.1rem, 2.5vw, 1.6rem) clamp(1.1rem, 3vw, 2rem);
+}
+
+.kicker {
+  color: var(--institutional-gold);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  margin: 0 0 0.25rem;
+  text-transform: uppercase;
+}
+
+.semestre {
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1;
+  margin: 0;
+}
+
+/* ---- Selector de semestre (select nativo, escala bien con muchos semestres) ---- */
+.selector {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: min(100%, 12rem);
+}
+
+.selectorLabel {
+  color: var(--institutional-gold);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.select {
+  appearance: none;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238c1919' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 0.85rem center;
+  background-repeat: no-repeat;
+  background-size: 1.1rem;
+  border: 2px solid var(--institutional-gold);
+  border-radius: 0.4rem;
+  color: #1a1a1a;
+  cursor: pointer;
+  font: inherit;
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: var(--fs-base);
+  font-weight: 700;
+  min-height: 2.75rem;
+  padding: 0.5rem 2.75rem 0.5rem 1rem;
+  width: 100%;
+}
+
+.select:hover {
+  background-color: #fff8e6;
+}
+
+.select:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+/* ---- Tarjetas ---- */
+.grid {
+  display: grid;
+  gap: 1.1rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.card {
+  animation: tarjeta-entra 420ms ease both;
+  background: #fff;
+  border: 1px solid #e5e5e2;
+  border-radius: 0.5rem;
+  border-top: 4px solid var(--acento);
+  box-shadow: 0 5px 18px rgb(0 0 0 / 6%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 1.1rem 1.25rem 1.2rem;
+  transition: box-shadow 200ms ease, transform 200ms ease;
+}
+
+.card:hover {
+  box-shadow: 0 12px 28px rgb(0 0 0 / 12%);
+  transform: translateY(-3px);
+}
+
+.card:nth-child(2) { animation-delay: 60ms; }
+.card:nth-child(3) { animation-delay: 120ms; }
+.card:nth-child(4) { animation-delay: 180ms; }
+.card:nth-child(5) { animation-delay: 240ms; }
+.card:nth-child(6) { animation-delay: 300ms; }
+
+.icono {
+  align-items: center;
+  border-radius: 0.75rem;
+  display: inline-flex;
+  height: 2.75rem;
+  justify-content: center;
+  margin-bottom: 0.6rem;
+  width: 2.75rem;
+}
+
+.valor {
+  color: #1a1a1a;
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: clamp(2rem, 3.4vw, 2.6rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  line-height: 1;
+  margin: 0;
+}
+
+.etiqueta {
+  color: #444;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: var(--lh-snug);
+  margin: 0.15rem 0 0;
+}
+
+.comparacion {
+  margin-top: 0.75rem;
+}
+
+.pista {
+  background: #ebebe8;
+  border-radius: 999px;
+  height: 0.5rem;
+  overflow: hidden;
+}
+
+.relleno {
+  background: linear-gradient(90deg, var(--institutional-gold), var(--acento));
+  border-radius: 999px;
+  height: 100%;
+  transform-origin: left center;
+  animation: barra-crece 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.nota {
+  color: #666;
+  font-size: var(--fs-2xs);
+  margin: 0.4rem 0 0;
+}
+
+.vacio {
+  color: #555;
+  font-size: var(--fs-sm);
+  margin: 0;
+}
+
+@keyframes tarjeta-entra {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes barra-crece {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media (max-width: 900px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 520px) {
+  .grid { grid-template-columns: 1fr; }
+  .banda { align-items: stretch; }
+  .selector { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .relleno { animation: none; }
+  .card { transition: none; }
+  .card:hover { transform: none; }
+}

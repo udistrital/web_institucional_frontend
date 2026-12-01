@@ -75,6 +75,7 @@ export const nuestraUniversidadNavigation: NavigationItem = {
   href: "/nuestra-universidad",
   children: [
     { label: "Sobre Nosotros", href: "/nuestra-universidad/sobre-nosotros" },
+    { label: "Currículo y calidad", href: "/curriculo-calidad" },
     { label: "Direccionamiento estrategico", href: "/nuestra-universidad/direccionamiento-estrategico" },
     { label: "Calendario académico", href: "/nuestra-universidad/calendario-academico" },
     { label: "Organigrama", href: "/sigud/organigrama" },

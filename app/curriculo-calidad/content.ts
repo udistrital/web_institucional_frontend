@@ -1,0 +1,130 @@
+/**
+ * Contenido estático de la página de Currículo y Calidad.
+ *
+ * Sigue el precedente de `app/nuestra-universidad/sobre-nosotros/content.ts`:
+ * información institucional de baja variación que se mantiene en el repositorio
+ * en lugar de consumirse desde Drupal.
+ *
+ * TODO(content): reemplazar los textos placeholder por el contenido real de cada
+ * pestaña (comité institucional, registro calificado, acreditación y gestión
+ * curricular) y las URLs de los documentos Daruma de "Procesos SIGUD".
+ */
+
+export type SectionId =
+  | "inicio"
+  | "comite-institucional"
+  | "registro-calificado"
+  | "acreditacion"
+  | "gestion-curricular"
+  | "procesos-sigud";
+
+export type SectionLink = {
+  id: SectionId;
+  label: string;
+};
+
+export const SECTIONS: SectionLink[] = [
+  { id: "inicio", label: "Inicio" },
+  { id: "comite-institucional", label: "Comité institucional" },
+  { id: "registro-calificado", label: "Registro calificado" },
+  { id: "acreditacion", label: "Acreditación" },
+  { id: "gestion-curricular", label: "Gestión curricular" },
+  { id: "procesos-sigud", label: "Procesos SIGUD" },
+];
+
+/* ------------------------------------------------------------------ */
+/* 2. Comité institucional                                            */
+/* ------------------------------------------------------------------ */
+
+export type ComiteSeccion = {
+  id: "nuestra-gestion" | "equipo-trabajo" | "estadisticas" | "comunicaciones";
+  label: string;
+};
+
+export const COMITE_SECCIONES: ComiteSeccion[] = [
+  { id: "nuestra-gestion", label: "Nuestra gestión" },
+  { id: "equipo-trabajo", label: "Equipo de trabajo" },
+  { id: "estadisticas", label: "Estadísticas" },
+  { id: "comunicaciones", label: "Comunicaciones" },
+];
+
+export const COMITE_INTRO: string[] = [
+  "TODO(content): texto introductorio del Comité Institucional de Currículo y Calidad.",
+  "Describa aquí las funciones, composición y alcance del comité, así como su marco normativo.",
+];
+
+/* ------------------------------------------------------------------ */
+/* 3. Registro calificado                                              */
+/* ------------------------------------------------------------------ */
+
+export const REGISTRO_CALIFICADO_INTRO: string[] = [
+  "TODO(content): texto introductorio sobre el registro calificado de programas.",
+];
+
+export const REGISTRO_CALIFICADO_PUNTOS: string[] = [
+  "TODO(content): requisitos para obtener el registro calificado.",
+  "TODO(content): vigencia y condiciones de renovación.",
+  "TODO(content): rol del Subsistema de Currículo y Calidad en el proceso.",
+];
+
+/* ------------------------------------------------------------------ */
+/* 4. Acreditación                                                    */
+/* ------------------------------------------------------------------ */
+
+export const ACREDITACION_INTRO: string[] = [
+  "TODO(content): texto introductorio sobre los procesos de acreditación.",
+];
+
+export const ACREDITACION_PUNTOS: string[] = [
+  "TODO(content): acreditación institucional.",
+  "TODO(content): acreditación de programas académicos.",
+  "TODO(content): acreditación internacional.",
+];
+
+/* ------------------------------------------------------------------ */
+/* 5. Gestión curricular                                              */
+/* ------------------------------------------------------------------ */
+
+export const GESTION_CURRICULAR_INTRO: string[] = [
+  "TODO(content): texto introductorio sobre la gestión curricular.",
+];
+
+export const GESTION_CURRICULAR_DOCUMENTOS: string[] = [
+  "TODO(content): documentos y formatos de gestión curricular.",
+  "TODO(content): guías para la formulación y ajuste de planes de estudio.",
+  "TODO(content): procedimientos de aprobación curricular.",
+];
+
+/* ------------------------------------------------------------------ */
+/* 6. Procesos SIGUD                                                  */
+/* ------------------------------------------------------------------ */
+
+export type SigudDocumento = {
+  id: string;
+  label: string;
+  url: string;
+  embeddable: boolean;
+};
+
+// TODO(content): reemplazar las URLs por los documentos Daruma correspondientes
+// al Subsistema de Currículo y Calidad.
+export const SIGUD_DOCUMENTOS: SigudDocumento[] = [
+  {
+    id: "gestion-curriculo",
+    label: "Gestión del Currículo",
+    url: "https://udistrital.darumasoftware.com/app.php/staff/document/viewPublic?index=0",
+    embeddable: true,
+  },
+  {
+    id: "registro-calificado-proceso",
+    label: "Registro calificado",
+    url: "https://udistrital.darumasoftware.com/app.php/staff/document/viewPublic?index=0",
+    embeddable: true,
+  },
+  {
+    id: "acreditacion-proceso",
+    label: "Acreditación",
+    url: "https://udistrital.darumasoftware.com/app.php/staff/document/viewPublic?index=0",
+    embeddable: true,
+  },
+];

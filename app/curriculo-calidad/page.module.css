@@ -1,0 +1,399 @@
+.page {
+  --content-width: 1180px;
+  --gutter: max(2vw, 1rem);
+  background: #f0f0ee;
+  color: #202124;
+  min-height: 70vh;
+}
+
+.hero {
+  aspect-ratio: 10 / 3;
+  background: #4a0c0c;
+  overflow: hidden;
+  position: relative;
+}
+
+.heroImage,
+.heroFallback {
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.heroFallback {
+  background: linear-gradient(135deg, var(--institutional-red), #4a0c0c);
+}
+
+.hero::after {
+  background: linear-gradient(90deg, rgb(20 20 20 / 78%), rgb(20 20 20 / 18%) 70%, transparent);
+  content: "";
+  inset: 0;
+  position: absolute;
+}
+
+.heroContent {
+  align-items: flex-start;
+  display: flex;
+  gap: 1.25rem;
+  inset: 50% auto auto max(5vw, 1.5rem);
+  max-width: min(60rem, 90%);
+  position: absolute;
+  transform: translateY(-50%);
+  z-index: 1;
+}
+
+.logo {
+  flex: none;
+  height: clamp(3rem, 8vw, 6rem);
+  width: auto;
+}
+
+.heroTitle {
+  color: #fff;
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: clamp(1.75rem, 4vw, 4rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  margin: 0;
+  max-width: 34rem;
+  text-transform: uppercase;
+}
+
+.heroTitle::after {
+  background: var(--institutional-gold);
+  content: "";
+  display: block;
+  height: 0.35rem;
+  margin-top: 1.25rem;
+  width: 5rem;
+}
+
+.section {
+  margin: 0 auto;
+  max-width: var(--content-width);
+  padding: clamp(2rem, 4vw, 3.5rem) var(--gutter);
+  width: 100%;
+}
+
+.aboutSection {
+  background: #f1f1ed;
+  border-top: 1px solid #e1dfda;
+}
+
+.about {
+  align-items: stretch;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+}
+
+.aboutCopy {
+  align-self: center;
+  background: #fff;
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+.eyebrow {
+  color: var(--institutional-red);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin: 0 0 0.5rem;
+  text-transform: uppercase;
+}
+
+.sectionTitle {
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: clamp(1.5rem, 2vw, 1.75rem);
+  line-height: 0.98;
+  margin: 0 0 1rem;
+}
+
+.richText {
+  color: #444;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.richText :global(p) {
+  margin: 0 0 1rem;
+}
+
+.richText :global(p:last-child) {
+  margin-bottom: 0;
+}
+
+.richText :global(a) {
+  color: var(--institutional-red);
+  text-decoration: underline;
+  text-decoration-color: var(--institutional-gold);
+  text-underline-offset: 3px;
+}
+
+.aboutMedia {
+  min-height: 25rem;
+  overflow: hidden;
+  position: relative;
+}
+
+.aboutImage {
+  object-fit: cover;
+}
+
+.contact {
+  display: grid;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  /* La misma retícula que Sobre nosotros: el inicio del mapa coincide con
+     el inicio de la imagen y ambas secciones comparten sus bordes. */
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+}
+
+.contactSection {
+  background: #ebebe8;
+  border-top: 1px solid #deded9;
+}
+
+.contactDetails {
+  color: #222;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.contactDetails :global(ul) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.contactDetails :global(li) {
+  margin-bottom: 0.7rem;
+}
+
+.contactDetails :global(a) {
+  color: #222;
+  text-decoration: underline;
+  text-decoration-color: var(--institutional-gold);
+  text-underline-offset: 3px;
+}
+
+.mapTitle {
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: var(--fs-md);
+  margin: 0 0 1rem;
+}
+
+.map {
+  border: 0;
+  min-height: 20rem;
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .heroContent {
+    gap: 0.75rem;
+  }
+
+  .logo {
+    height: 2.75rem;
+  }
+
+  .about,
+  .contact {
+    grid-template-columns: 1fr;
+  }
+
+  .aboutMedia {
+    min-height: 13rem;
+  }
+}
+
+/* ---- Pestañas (SectionTabs) ---- */
+/* La barra de pestañas ya trae su propio layout; aquí solo evitamos un outline
+   duplicado sobre el contenedor de los paneles. Las secciones full-bleed del tab
+   "Inicio" manejan su propio ancho y fondo. */
+.tabsContent > [role="tabpanel"]:focus {
+  outline: none;
+}
+
+/* ---- Encabezado de panel (estilo consistente con sobre-nosotros) ---- */
+.sectionHeading {
+  align-items: center;
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.sectionHeadingIcon {
+  align-items: center;
+  background: var(--institutional-red);
+  border-radius: 50%;
+  color: #fff;
+  display: flex;
+  flex-shrink: 0;
+  height: 3rem;
+  justify-content: center;
+  width: 3rem;
+}
+
+.sectionHeadingIcon svg {
+  height: 1.5rem;
+  width: 1.5rem;
+}
+
+.sectionKicker {
+  color: var(--institutional-red);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  margin: 0 0 0.35rem;
+  text-transform: uppercase;
+}
+
+.sectionHeading h2 {
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: clamp(1.5rem, 2vw, 1.75rem);
+  line-height: 0.98;
+  margin: 0;
+}
+
+/* ---- Tarjeta de párrafos introductorios ---- */
+.proseCard {
+  background: #fff;
+  border-left: 4px solid var(--institutional-gold);
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.08);
+  margin: 0 0 2rem;
+  max-width: 70rem;
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.proseCard p {
+  color: #333;
+  font-size: var(--fs-base);
+  line-height: 1.6;
+  margin: 0 0 1.1rem;
+}
+
+.proseCard p:last-child {
+  margin-bottom: 0;
+}
+
+/* ---- Lista de puntos clave ---- */
+.pointsList {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0 0 2rem;
+  padding: 0;
+}
+
+.pointsList li {
+  background: #fff;
+  border-left: 3px solid var(--institutional-gold);
+  padding: 0.85rem 1.1rem;
+  font-size: var(--fs-sm);
+  color: #333;
+}
+
+/* ---- Documentos de gestión curricular ---- */
+.docsGrid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  margin: 0 0 2rem;
+}
+
+.docCard {
+  background: #fff;
+  border: 1px solid #e5e5e2;
+  border-radius: 0.75rem;
+  padding: 1.25rem 1.5rem;
+}
+
+.docCard h3 {
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: var(--fs-md);
+  margin: 0 0 0.35rem;
+}
+
+.docCard p {
+  color: #555;
+  font-size: var(--fs-sm);
+  margin: 0;
+}
+
+/* ---- Subsecciones del comité (destinos del submenú) ---- */
+.subSection {
+  scroll-margin-top: calc(var(--header-h, 72px) + 4.5rem + 1.5rem);
+  padding-bottom: 2.5rem;
+}
+
+.subSectionTitle {
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+  margin: 0 0 1.25rem;
+}
+
+.gestionBlocks {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.gestionSectionTitle {
+  color: #202124;
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  font-weight: 800;
+  line-height: 1;
+  margin: 0 0 1.75rem;
+}
+
+.gestionBlock {
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.08);
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+.gestionTitle {
+  color: #202124;
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: var(--fs-md);
+  font-weight: 800;
+  line-height: 1.2;
+  margin: 0 0 1rem;
+}
+
+.comiteLinks {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 1.25rem;
+}
+
+.comiteLink {
+  background: #f7f7f5;
+  border: 1px solid #d8d8d2;
+  border-left: 4px solid var(--institutional-red);
+  color: #202124;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  padding: 0.8rem 1rem;
+  text-decoration: none;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.comiteLink:hover {
+  background: var(--institutional-red);
+  color: #fff;
+}
+
+.gestionFallback {
+  border-left: 0;
+}
+
+/* ---- Encabezado de sección de panel (sobre-nosotros) ---- */
+.panel {
+  margin: 0 auto;
+  max-width: var(--content-width);
+  padding: clamp(1.5rem, 3vw, 2.5rem) var(--gutter);
+  width: 100%;
+}
