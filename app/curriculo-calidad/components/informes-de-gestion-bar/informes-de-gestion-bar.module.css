@@ -66,6 +66,15 @@
   padding: 0.4rem 1.75rem 0.4rem 0.6rem;
 }
 
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
 @media (max-width: 600px) {
   .bar { align-items: flex-start; flex-direction: column; }
   .openLink { align-self: stretch; text-align: center; }

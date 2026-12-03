@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { PlanDeAccionItem } from "@/services/cyc-plan-de-accion";
 import styles from "./plan-de-accion-bar.module.css";
 
@@ -19,14 +19,25 @@ function formatUpdatedAt(value: string | null): string | null {
 }
 
 export default function PlanDeAccionBar({ items }: PlanDeAccionBarProps) {
-  const [selectedYear, setSelectedYear] = useState(items[0]?.year ?? null);
-  const selected = items.find((item) => item.year === selectedYear) ?? items[0];
+  // Años únicos, en el orden que trae el servicio. Varios documentos del mismo
+  // año comparten una sola opción del selector.
+  const years = useMemo(() => {
+    const vistos: number[] = [];
+    for (const item of items) {
+      if (!vistos.includes(item.year)) vistos.push(item.year);
+    }
+    return vistos;
+  }, [items]);
 
-  if (!selected) return null;
+  const [selectedYear, setSelectedYear] = useState(years[0] ?? null);
+
+  if (selectedYear === null) return null;
+
+  const delAnio = items.filter((item) => item.year === selectedYear);
 
   return (
     <div className={styles.wrapper} aria-label="Planes de acción">
-      {items.length > 1 ? (
+      {years.length > 1 ? (
         <div className={styles.filters}>
           <label className={styles.filterLabel} htmlFor="plan-de-accion-year">
             Seleccionar año
@@ -34,36 +45,41 @@ export default function PlanDeAccionBar({ items }: PlanDeAccionBarProps) {
           <select
             className={styles.yearSelect}
             id="plan-de-accion-year"
-            value={selected.year}
+            value={selectedYear}
             onChange={(event) => setSelectedYear(Number(event.target.value))}
           >
-            {items.map((item) => (
-              <option key={item.id} value={item.year}>
-                {item.year}
+            {years.map((year) => (
+              <option key={year} value={year}>
+                {year}
               </option>
             ))}
           </select>
         </div>
       ) : null}
 
-      <div className={styles.bar}>
-        <div>
-          <h5 className={styles.title}>Plan de acción {selected.year}</h5>
-          {formatUpdatedAt(selected.updatedAt) ? (
-            <p className={styles.updatedAt}>
-              Última actualización: {formatUpdatedAt(selected.updatedAt)}
-            </p>
-          ) : null}
-        </div>
-        <a
-          className={styles.openLink}
-          href={selected.fileUrl}
-          rel="noopener noreferrer"
-          target="_blank"
-        >
-          Abrir documento <span aria-hidden="true">↗</span>
-        </a>
-      </div>
+      <ul className={styles.list}>
+        {delAnio.map((item) => {
+          const updatedAt = formatUpdatedAt(item.updatedAt);
+          return (
+            <li className={styles.bar} key={item.id}>
+              <div>
+                <h5 className={styles.title}>{item.title}</h5>
+                {updatedAt ? (
+                  <p className={styles.updatedAt}>Última actualización: {updatedAt}</p>
+                ) : null}
+              </div>
+              <a
+                className={styles.openLink}
+                href={item.fileUrl}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                Abrir documento <span aria-hidden="true">↗</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
