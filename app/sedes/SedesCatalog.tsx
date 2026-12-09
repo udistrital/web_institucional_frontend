@@ -6,6 +6,25 @@ import { normalizarBusqueda } from "@/lib/filtros";
 import type { Sede } from "@/services/sedes";
 import styles from "./page.module.css";
 
+/** Ícono de ubicación para el botón compacto del mapa, sobre la imagen. */
+function IconoUbicacion() {
+  return (
+    <svg
+      aria-hidden="true"
+      className={styles.mapToggleIcon}
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.8"
+      viewBox="0 0 24 24"
+    >
+      <path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z" />
+      <circle cx="12" cy="10" r="2.5" />
+    </svg>
+  );
+}
+
 export default function SedesCatalog({
   noDisponible,
   sedes,
@@ -84,11 +103,13 @@ export default function SedesCatalog({
             </button>
           )}
         </div>
-        <p aria-live="polite" className={styles.resultCount}>
-          {sedesFiltradas.length}{" "}
-          {sedesFiltradas.length === 1 ? "sede encontrada" : "sedes encontradas"}
-        </p>
       </div>
+
+      {/* El contador va fuera del panel de filtro, encima del listado. */}
+      <p aria-live="polite" className={styles.resultCount}>
+        {sedesFiltradas.length}{" "}
+        {sedesFiltradas.length === 1 ? "sede encontrada" : "sedes encontradas"}
+      </p>
 
       {noDisponible ? (
         <div className={styles.emptyState} role="alert">
@@ -123,47 +144,57 @@ export default function SedesCatalog({
                   </dl>
                 </div>
                 <div className={styles.photoColumn}>
-                  <div className={styles.cardImage}>
-                    {sede.imageUrl ? (
-                      <Image
-                        alt={sede.imageAlt}
-                        className={styles.image}
-                        fill
-                        loading="lazy"
-                        sizes="(max-width: 720px) 100vw, 33vw"
-                        src={sede.imageUrl}
-                        unoptimized
-                      />
-                    ) : (
-                      <span
-                        aria-hidden="true"
-                        className={styles.imageFallback}
-                      >
-                        UD
-                      </span>
+                  <div className={styles.mediaFrame}>
+                    <div className={styles.cardImage}>
+                      {sede.imageUrl ? (
+                        <Image
+                          alt={sede.imageAlt}
+                          className={styles.image}
+                          fill
+                          loading="lazy"
+                          sizes="(max-width: 720px) 100vw, 33vw"
+                          src={sede.imageUrl}
+                          unoptimized
+                        />
+                      ) : (
+                        <span
+                          aria-hidden="true"
+                          className={styles.imageFallback}
+                        >
+                          UD
+                        </span>
+                      )}
+                    </div>
+                    {/* El mapa se superpone sobre la imagen cuando está abierto,
+                        sin cambiar el alto de la tarjeta. */}
+                    {mapasAbiertos.has(sede.id) && (
+                      <div className={styles.mapBlock}>
+                        <iframe
+                          className={styles.map}
+                          id={`mapa-${sede.id}`}
+                          src={mapUrl}
+                          title={`Mapa de ubicación de ${sede.nombre}`}
+                          loading="lazy"
+                          referrerPolicy="no-referrer-when-downgrade"
+                        />
+                      </div>
                     )}
+                    {/* Botón-ícono en una esquina, sobre la imagen. */}
+                    <button
+                      aria-controls={`mapa-${sede.id}`}
+                      aria-expanded={mapasAbiertos.has(sede.id)}
+                      aria-label={
+                        mapasAbiertos.has(sede.id)
+                          ? "Ocultar mapa"
+                          : "Ver mapa de ubicación"
+                      }
+                      className={styles.mapToggleCompact}
+                      onClick={() => alternarMapa(sede.id)}
+                      type="button"
+                    >
+                      <IconoUbicacion />
+                    </button>
                   </div>
-                </div>
-                <div className={styles.mapColumn}>
-                  <button
-                    aria-controls={`mapa-${sede.id}`}
-                    aria-expanded={mapasAbiertos.has(sede.id)}
-                    className={styles.mapToggle}
-                    onClick={() => alternarMapa(sede.id)}
-                    type="button"
-                  >
-                    {mapasAbiertos.has(sede.id)
-                      ? "Ocultar mapa"
-                      : "Ver mapa de ubicación"}
-                  </button>
-                  <iframe
-                    className={`${styles.map} ${mapasAbiertos.has(sede.id) ? styles.mapVisible : ""}`}
-                    id={`mapa-${sede.id}`}
-                    src={mapUrl}
-                    title={`Mapa de ubicación de ${sede.nombre}`}
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                  />
                 </div>
               </li>
             );
