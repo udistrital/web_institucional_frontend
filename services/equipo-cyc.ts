@@ -6,16 +6,16 @@ import { slugFiltro } from "@/lib/filtros";
 /**
  * Equipo de trabajo del Subsistema de Currículo y Calidad.
  *
- * Cada integrante es un contenido `integrantes_ud` de Drupal cuyo campo
+ * Cada integrante es un contenido `integrantes` de Drupal cuyo campo
  * `field_area` apunta al término "Currículo y Calidad". Se filtra por el slug
  * del nombre del término, así que no importan acentos ni mayúsculas.
  *
- * Los integrantes se agrupan por `field_rol`: "Funcionarios dependencia" o
- * "Integrantes de comité".
+ * Los integrantes se agrupan por `field_rol` (vocabulario `parte_de`):
+ * "Funcionarios dependencia" o "Integrantes del comité".
  */
-const TIPO_CONTENIDO = "integrantes_ud";
+const TIPO_CONTENIDO = "integrantes";
 const AREA_SLUG = "curriculo-y-calidad";
-const CAMPO_FOTO = "field_foto_perfil";
+const CAMPO_FOTO = "field_foto";
 
 export type RolEquipo = "funcionarios" | "comite";
 
@@ -35,8 +35,7 @@ type IntegranteResource = {
   id: string;
   attributes?: {
     title?: string;
-    field_cargo?: string | null;
-    field_correo?: string | null;
+    field_puesto?: string | null;
   };
   relationships?: {
     field_area?: { data?: Reference | null };
@@ -102,8 +101,9 @@ export async function getEquipoCyc(): Promise<IntegranteEquipo[]> {
       return {
         id: integrante.id,
         nombre,
-        cargo: integrante.attributes?.field_cargo?.trim() || null,
-        correo: integrante.attributes?.field_correo?.trim() || null,
+        cargo: integrante.attributes?.field_puesto?.trim() || null,
+        // El tipo `integrantes` no tiene campo de correo.
+        correo: null,
         imageUrl: resolveUrl(imageFile?.attributes?.uri?.url, imageBaseUrl),
         imageAlt: imageReference?.meta?.alt || `Foto de ${nombre}`,
         rol: normalizarRol(nombreTermino(integrante.relationships?.field_rol?.data?.id)),
