@@ -39,7 +39,7 @@
 .resultCount { color: #595959; font-size: var(--fs-sm); margin: 0 0 .35rem; white-space: nowrap; }
 .grid { display: grid; gap: 1.5rem; grid-template-columns: 1fr; }
 .card { background: #fff; box-shadow: 0 5px 18px rgba(0, 0, 0, .08); display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(20rem, 1fr); min-width: 0; }
-.mediaColumn { display: flex; flex-direction: column; gap: 1.5rem; grid-column: 2; grid-row: 1; min-width: 0; padding: 2rem; }
+.mediaColumn { display: flex; flex-direction: column; gap: 1.5rem; grid-column: 2; grid-row: 1; justify-content: center; min-width: 0; padding: 2rem; }
 .cardImage { aspect-ratio: 3 / 2; background: #252525; overflow: hidden; position: relative; }
 .image { object-fit: cover; transition: transform 350ms ease; }
 .card:hover .image { transform: scale(1.04); }
@@ -67,61 +67,76 @@
 .website { align-items: center; color: var(--institutional-red); display: inline-flex; font-size: var(--fs-sm); font-weight: 700; gap: .45rem; margin-right: auto; padding-top: 1.5rem; text-decoration: none; }
 .website:hover { color: #000; }
 .website span { font-size: 1.2rem; }
-/* ---- Mapa plegable "Cómo llegar" ----
-   El botón sigue la estandarización institucional (variante "red" del
-   componente Button): fondo rojo + texto blanco; hover dorado + texto negro. */
-.mapPanel { margin-top: 0; }
-.mapToggle {
+/* ---- Mapa "Cómo llegar" (se abre superpuesto sobre la imagen) ----
+   El mapa se superpone sobre la imagen cuando está abierto; el botón-ícono vive
+   en una esquina de la imagen y lo abre/cierra. */
+.mediaFrame { position: relative; }
+/* Botón-ícono del mapa: en una esquina sobre la imagen, en todos los tamaños. */
+.mapToggleCompact {
   align-items: center;
   background: var(--institutional-red);
   border: 2px solid transparent;
-  border-radius: 6px;
+  border-radius: 8px;
   color: #fff;
   cursor: pointer;
   display: inline-flex;
-  font-family: var(--font-montserrat), sans-serif;
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  gap: .5rem;
-  line-height: 1;
-  list-style: none;
-  padding: .7rem 1.15rem;
-  transition: background-color 180ms ease, color 180ms ease,
-    border-color 180ms ease;
+  justify-content: center;
+  padding: .5rem;
+  position: absolute;
+  right: .6rem;
+  top: .6rem;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+  z-index: 3;
 }
-.mapToggle::-webkit-details-marker { display: none; }
-.mapToggle::after { content: "+"; font-size: 1.2rem; line-height: 1; margin-left: .15rem; }
-.mapPanel[open] .mapToggle::after { content: "–"; }
-.mapToggle:hover {
+.mapToggleCompact:hover,
+.mapToggleCompact[aria-expanded="true"] {
   background: var(--institutional-gold);
   border-color: var(--institutional-gold);
   color: #000;
 }
-.mapBlock { margin-top: 1rem; }
-.map { border: 0; display: block; height: 15rem; width: 100%; }
+.mapToggleIcon { height: 1.2rem; width: 1.2rem; }
+/* Overlay del mapa sobre la imagen. Cubre exactamente su área, por lo que no
+   cambia el alto de la tarjeta. */
+.mapBlock { inset: 0; position: absolute; z-index: 2; }
+.map { border: 0; display: block; height: 100%; width: 100%; }
 .emptyState { background: #fff; border-left: 4px solid var(--institutional-gold); padding: 2rem; }
 .emptyState h2 { font-size: var(--fs-xl); margin: 0 0 .5rem; }
 .emptyState p { margin: 0; }
 
-@media (max-width: 900px) {
-  .grid { grid-template-columns: 1fr; }
-}
-
-@media (max-width: 720px) {
+@media (max-width: 1400px) {
+  /* En el rango intermedio la tarjeta se apila, así que caben dos por fila. */
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sectionHeading { align-items: start; flex-direction: column; gap: .75rem; }
   .resultCount { margin: 0; }
-  .card { grid-template-columns: 1fr; }
+  .card { grid-template-columns: 1fr; position: relative; }
   .mediaColumn,
   .cardBody { grid-column: 1; }
   .mediaColumn { grid-row: 1; }
   .cardBody { grid-row: 2; padding: clamp(1.25rem, 2.5vw, 2rem); }
   .mediaColumn { padding: 1rem; }
-  .cardImage { min-height: 14rem; }
+  .mediaColumn, .mediaFrame { min-width: 0; width: 100%; }
+  /* La imagen se limita y centra para que en el rango apilado ancho no ocupe
+     casi toda la pantalla; en pantallas angostas toma el ancho disponible. */
+  .mediaFrame { margin-left: auto; margin-right: auto; max-width: 32rem; }
+  .cardImage { max-width: 100%; min-height: 14rem; }
   .details { grid-template-columns: 1fr; }
   .desktopInfo { display: none; }
-  .infoPanel { border-top: 1px solid #e4e4e4; display: block; margin-top: 0; padding-top: 1rem; }
-  .infoPanel summary { align-items: center; display: flex; justify-content: space-between; }
-  .infoContent { padding-top: 1.25rem; }
+  /* Al abrir, el detalle se muestra ARRIBA del botón (column-reverse), a todo
+     el ancho de la card; el mismo botón abre y cierra. */
+  .infoPanel { border-top: 1px solid #e4e4e4; display: flex; flex-direction: column-reverse; padding-top: 1rem; }
+  .infoPanel summary { align-items: center; cursor: pointer; display: flex; justify-content: space-between; }
+  .infoContent { padding-bottom: 1rem; }
+}
+
+@media (max-width: 700px) {
+  /* En pantallas angostas, una sola tarjeta por fila. */
+  .grid { grid-template-columns: 1fr; }
+  /* En celular, como estaba: la info se despliega DEBAJO del botón. */
+  .infoPanel { flex-direction: column; }
+  .infoContent {
+    padding-bottom: 0;
+    padding-top: 1.25rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
