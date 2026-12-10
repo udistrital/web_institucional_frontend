@@ -103,8 +103,8 @@ const COLOR_POR_TIPO: Record<TipoNodoOrg, "rojo" | "dorado" | "cian" | "verde"> 
 /** Clase CSS del color de familia de un nodo (toma `color` o lo deriva del tipo). */
 const claseColor = (nodo: NodoOrganigrama): string => nodo.color ?? COLOR_POR_TIPO[nodo.tipo];
 
-/** Límites y paso del zoom del visor. */
-const ZOOM_MIN = 0.3;
+/** Límites y paso del zoom manual del visor; el ajuste puede alejarse más. */
+const ZOOM_MIN = 0.05;
 const ZOOM_MAX = 2.5;
 const ZOOM_STEP = 1.15;
 /** Píxeles de arrastre a partir de los cuales el gesto es pan (no clic). */
@@ -212,6 +212,7 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
   const [arrastrando, setArrastrando] = useState(false);
   const [pantallaCompleta, setPantallaCompleta] = useState(false);
   const ajusteInicialRealizado = useRef(false);
+  const ajusteCompletoPendiente = useRef(false);
   const ubicacionAntesAlternar = useRef<{
     id: string;
     cx: number;
@@ -283,7 +284,7 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
       (altoVp - FIT_MARGEN * 2) / altoMapa,
       ZOOM_MAX,
     );
-    const k = Math.max(Math.min(escala, ZOOM_MAX), ZOOM_MIN);
+    const k = Math.min(escala, ZOOM_MAX);
     // Centra el mapa escalado dentro del viewport.
     const x = (anchoVp - anchoMapa * k) / 2;
     const y = (altoVp - altoMapa * k) / 2;
@@ -397,14 +398,14 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
    * el foco roving a la raíz (único treeitem que sigue visible tras colapsar).
    */
   const alternarTodo = useCallback(() => {
-    capturarUbicacionNodo(raiz.id);
+    ajusteCompletoPendiente.current = true;
     if (todoExpandido) {
       setExpandidos(new Set<string>([raiz.id]));
       setEnfocado(raiz.id);
     } else {
       setExpandidos(new Set(idsConHijos));
     }
-  }, [todoExpandido, idsConHijos, raiz.id, capturarUbicacionNodo]);
+  }, [todoExpandido, idsConHijos, raiz.id]);
 
   /** Lleva el foco del DOM a la fila (treeitem) del nodo indicado. */
   const enfocarNodo = useCallback((id: string) => {
@@ -593,10 +594,15 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
     return () => document.removeEventListener("keydown", onKey);
   }, [nodoDetalle, cerrarDetalle]);
 
-  // Al expandir o colapsar se conserva la ubicación del nodo que activó la
-  // acción. La carga inicial puede ajustar una sola vez; el cambio de tamaño
-  // o el estado global no vuelven a alejar el diagrama automáticamente.
+  // La carga inicial se ajusta una vez. Las acciones individuales conservan
+  // la ubicación del nodo; el botón global encuadra todo el diagrama.
   useLayoutEffect(() => {
+    if (ajusteCompletoPendiente.current) {
+      ajusteCompletoPendiente.current = false;
+      ajustarAVista();
+      return;
+    }
+
     const posicionAnterior = ubicacionAntesAlternar.current;
 
     if (posicionAnterior) {
