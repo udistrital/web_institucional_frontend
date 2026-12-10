@@ -211,6 +211,12 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
   const [transform, setTransform] = useState<Transform>({ x: 0, y: 0, k: 1 });
   const [arrastrando, setArrastrando] = useState(false);
   const [pantallaCompleta, setPantallaCompleta] = useState(false);
+  const ajusteInicialRealizado = useRef(false);
+  const ubicacionAntesAlternar = useRef<{
+    id: string;
+    cx: number;
+    cy: number;
+  } | null>(null);
   // Estado mutable del gesto de arrastre (no provoca render).
   const gesto = useRef<{
     activo: boolean;
@@ -232,6 +238,19 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
   );
 
   const alternar = useCallback((id: string) => {
+    const card = treeRef.current
+      ?.querySelector<HTMLElement>(`[data-nodo="${id}"] [data-org-card]`);
+    if (card) {
+      const rect = card.getBoundingClientRect();
+      ubicacionAntesAlternar.current = {
+        id,
+        cx: rect.left + rect.width / 2,
+        cy: rect.top + rect.height / 2,
+      };
+    } else {
+      ubicacionAntesAlternar.current = null;
+    }
+
     setExpandidos((prev) => {
       const siguiente = new Set(prev);
       if (siguiente.has(id)) siguiente.delete(id);
@@ -244,7 +263,7 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
    * Calcula la transformación que encuadra TODO el mapa dentro del viewport
    * (zoom-to-fit): escala para que quepa a lo ancho y alto (con margen) y centra
    * el contenido. Se usa al cargar, al pulsar "Ajustar" y tras cambios de tamaño
-   * o de expansión que alteran las dimensiones del mapa.
+   * o de salida/entrada de pantalla completa.
    */
   const ajustarAVista = useCallback(() => {
     const viewport = viewportRef.current;
@@ -570,13 +589,43 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
     return () => document.removeEventListener("keydown", onKey);
   }, [nodoDetalle, cerrarDetalle]);
 
-  // Zoom-to-fit inicial y recálculo cuando cambia el número de nodos visibles
-  // (expandir/colapsar) o el tamaño del viewport. `useLayoutEffect` evita un
-  // parpadeo con el mapa descolocado antes de encuadrarlo.
+  // Encaja el diagrama solo al cargar o al entrar/salir de pantalla completa.
+  // Al expandir o colapsar un nodo se conserva su ubicación en pantalla:
+  // ningún ajuste automático vuelve a alejar el mapa completo.
   useLayoutEffect(() => {
-    ajustarAVista();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visibles.length, pantallaCompleta]);
+    const posicionAnterior = ubicacionAntesAlternar.current;
+
+    if (posicionAnterior) {
+      const card = treeRef.current
+        ?.querySelector<HTMLElement>(
+          `[data-nodo="${posicionAnterior.id}"] [data-org-card]`,
+        );
+
+      if (card) {
+        const rect = card.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = posicionAnterior.cx - cx;
+        const dy = posicionAnterior.cy - cy;
+
+        if (dx !== 0 || dy !== 0) {
+          setTransform((prev) => ({
+            ...prev,
+            x: prev.x + dx,
+            y: prev.y + dy,
+          }));
+        }
+      }
+
+      ubicacionAntesAlternar.current = null;
+      return;
+    }
+
+    if (!ajusteInicialRealizado.current || pantallaCompleta) {
+      ajustarAVista();
+      ajusteInicialRealizado.current = true;
+    }
+  }, [expandidos, pantallaCompleta, ajustarAVista]);
 
   // Reajusta al redimensionar la ventana o el contenedor.
   useEffect(() => {
