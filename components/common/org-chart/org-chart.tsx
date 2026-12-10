@@ -254,7 +254,12 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
   }, []);
 
   const alternar = useCallback((id: string) => {
-    capturarUbicacionNodo(id);
+    if (id === "rectoria") {
+      ajusteCompletoPendiente.current = true;
+    } else {
+      capturarUbicacionNodo(id);
+    }
+
     setExpandidos((prev) => {
       const siguiente = new Set(prev);
       if (siguiente.has(id)) siguiente.delete(id);
