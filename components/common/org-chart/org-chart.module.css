@@ -1,0 +1,1325 @@
+/**
+ * Estilos del organigrama interactivo (diagrama top-down + visor pan/zoom).
+ *
+ * El diagrama es un árbol HORIZONTAL (top-down, mapa mental) de tarjetas
+ * COMPACTAS (solo icono + nombre): el padre se centra sobre sus hijos y estos se
+ * reparten en una fila horizontal debajo, unidos por conectores en CSS en forma
+ * de "peine" (bajada del padre, barra entre hermanos y derivación tipada por
+ * hijo). El mapa se muestra completo y vive dentro de un VISOR (`.viewport`) que
+ * recorta y permite PAN & ZOOM: la capa interior (`.canvas`) se transforma con
+ * translate+scale desde el componente. El detalle del nodo no tiene panel
+ * permanente; se consulta en un MODAL (ver `.overlay`/`.dialog` al final).
+ * Reutiliza las variables institucionales (--institutional-red/-gold, escalas
+ * --fs-* y --lh-*).
+ *
+ * Mapeo tipo → acento (borde izquierdo/icono de la tarjeta), con variables
+ * institucionales + grises/colores neutros diferenciados (misma intención que
+ * los componentes hermanos, que permiten neutros hardcodeados):
+ *   consejo       → dorado institucional (órganos colegiados de gobierno)
+ *   rectoria      → rojo institucional pleno (máxima dirección ejecutiva)
+ *   vicerrectoria → rojo institucional atenuado (dirección, distinto de Rectoría)
+ *   facultad      → verde neutro       instituto → morado neutro
+ *   oficina       → azul neutro        centro    → añil neutro
+ *   unidad        → gris azulado       escuela   → verde azulado
+ *   emisora       → naranja neutro
+ */
+
+/* Variables del diagrama (una sola fuente de verdad): color/grosor de los
+   conectores y las separaciones del layout horizontal. `--org-v-gap` es la
+   distancia vertical entre un padre y su fila de hijos (y el alto del "peine"
+   de conectores); `--org-h-gap` es la separación horizontal entre ramas
+   hermanas. Ambas se reducen en móvil. */
+.diagramWrap {
+  --org-line: #1a1a1a;
+  --org-line-w: 2.5px;
+  /* Separación vertical padre → fila de hijos (alto del peine de conectores). */
+  --org-v-gap: 1.6rem;
+  /* Separación horizontal entre ramas hermanas. */
+  --org-h-gap: 0.75rem;
+  /* Separación vertical entre nodos de una columna de staff lateral. */
+  --org-staff-gap: 0.5rem;
+  /* Hueco EXTRA entre el bloque de oficinas de AUTORIDAD (línea sólida) y el de
+     ASESORÍA (línea punteada) dentro de una columna de staff, para que se
+     distingan como dos grupos. */
+  --org-staff-sep: 1.5rem;
+  /* Cuánto se baja la tarjeta de Rectoría respecto a la primera fila del staff.
+     Lo usan tanto el margen de la tarjeta como el punto de salida de los brazos
+     del staff (para que entren a su centro). */
+  --org-rectoria-offset: 2rem;
+  /* Ancho fijo de cada tarjeta (lo usa también el grid del host de staff para
+     centrar la tarjeta de Rectoría entre las dos columnas de staff). */
+  --org-card-w: 13rem;
+  /* Ancho de una columna de staff = el de una tarjeta (todas miden lo mismo). */
+  --org-staff-col: var(--org-card-w);
+  /* Separación horizontal (gap del grid) entre cada columna de staff y la
+     tarjeta de Rectoría. En ese canal van la ESPINA vertical del staff, el CODO
+     de cada tarjeta y el BRAZO hacia Rectoría. */
+  --org-staff-arm: 8rem;
+  /* Distancia del borde interno de las tarjetas de staff a la ESPINA vertical
+     (largo del codo de cada tarjeta). Debe ser menor que `--org-staff-arm`. */
+  --org-staff-connector: 2.4rem;
+  /* Sangría de una columna vertical de hijos (tronco + codo tipo árbol). Un
+     valor mayor separa el tronco de las tarjetas y hace más visible el codo que
+     une cada tarjeta con el tronco de su columna. */
+  --org-vindent: 2.4rem;
+  /* Separación vertical entre filas de una columna vertical de hijos. */
+  --org-vrow-gap: 0.45rem;
+  background: #f9f8f6;
+  border: 1px solid #e4e4e4;
+  border-radius: 8px;
+  padding: 1rem;
+  /* Alto del visor del mapa en vista normal (no pantalla completa). */
+  --org-viewer-h: 30rem;
+}
+
+/* Pantalla completa: el contenedor ocupa toda la pantalla y el visor crece para
+   aprovechar el alto disponible. */
+.diagramWrapFs {
+  --org-viewer-h: calc(100vh - 7rem);
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+}
+
+.diagramWrapFs .viewport {
+  flex: 1;
+}
+
+/* Una sola columna: el diagrama ocupa todo el ancho. El detalle se muestra en
+   un modal (ver `.overlay`/`.dialog`), no en una columna lateral. */
+.layout {
+  margin: 0 0 1.75rem;
+}
+
+/* Barra superior: botón global + leyenda de convenciones. */
+.toolbar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.toggleAll {
+  background: var(--institutional-red);
+  border: 1px solid var(--institutional-red);
+  border-radius: 6px;
+  color: #fff;
+  cursor: pointer;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  padding: 0.5rem 1rem;
+}
+
+.toggleAll:hover {
+  background: var(--institutional-red-hover, #6f1313);
+}
+
+.toggleAll:focus-visible {
+  outline: 3px solid var(--institutional-gold);
+  outline-offset: 2px;
+}
+
+/* Controles del visor (zoom, ajustar, pantalla completa). */
+.viewerControls {
+  align-items: center;
+  display: flex;
+  gap: 0.4rem;
+}
+
+.ctrlBtn,
+.ctrlBtnText {
+  align-items: center;
+  background: #fff;
+  border: 1px solid #d9d4cc;
+  border-radius: 6px;
+  color: #3a352e;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  justify-content: center;
+}
+
+.ctrlBtn {
+  font-size: 1.1rem;
+  height: 2rem;
+  line-height: 1;
+  width: 2rem;
+}
+
+.ctrlBtnText {
+  height: 2rem;
+  padding: 0 0.75rem;
+}
+
+.ctrlBtn:hover,
+.ctrlBtnText:hover {
+  background: #f2efe9;
+  border-color: #c9c4bc;
+}
+
+.ctrlBtn:focus-visible,
+.ctrlBtnText:focus-visible {
+  outline: 3px solid var(--institutional-gold);
+  outline-offset: 2px;
+}
+
+/* Leyenda de convenciones (autoridad / asesoría / transición). */
+.legend {
+  color: #4a453d;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--fs-2xs);
+  gap: 0.25rem 1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.legendItem {
+  align-items: center;
+  display: flex;
+  gap: 0.4rem;
+}
+
+.legendSolid,
+.legendDashed {
+  display: inline-block;
+  height: 0;
+  width: 1.5rem;
+}
+
+.legendSolid {
+  border-top: 2px solid #9a948a;
+}
+
+.legendDashed {
+  border-top: 2px dashed #9a948a;
+}
+
+.legendStar {
+  color: var(--institutional-red);
+  font-weight: 700;
+}
+
+/* ---- Visor pan/zoom ----
+   `.viewport` recorta y captura los gestos (rueda = zoom, arrastre = pan).
+   `.canvas` es la capa que el componente transforma con translate+scale; se
+   dimensiona al contenido (`width/height: max-content`) para que el zoom-to-fit
+   pueda medir el mapa completo. El origen de la transformación es la esquina
+   superior izquierda para que el cálculo de encuadre sea directo. */
+.viewport {
+  background:
+    radial-gradient(circle, #e8e5df 1px, transparent 1px) 0 0 / 22px 22px;
+  border: 1px solid #e4e4e4;
+  border-radius: 6px;
+  cursor: grab;
+  height: var(--org-viewer-h);
+  overflow: hidden;
+  position: relative;
+  touch-action: none;
+  /* Evita que al arrastrar para hacer pan se seleccione el texto de los nodos
+     (el resaltado azul). El contenido del mapa no es seleccionable. */
+  user-select: none;
+  -webkit-user-select: none;
+  width: 100%;
+}
+
+/* Cursor de "agarrando" mientras se hace pan. */
+.viewportDragging {
+  cursor: grabbing;
+}
+
+.canvas {
+  height: max-content;
+  transform-origin: 0 0;
+  width: max-content;
+  /* Sin transición: el arrastre debe seguir al puntero en tiempo real. */
+  will-change: transform;
+}
+
+/* ---- Árbol / diagrama HORIZONTAL (top-down, tipo mapa mental) ----
+   Cada nivel es una fila: el padre (`.card`) va arriba y su grupo de hijos
+   (`.group`) debajo, en una fila horizontal centrada bajo el padre. El ancho se
+   toma del contenido (el canvas lo encuadra el visor). */
+.tree {
+  display: inline-flex;
+  list-style: none;
+  margin: 0;
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+
+/* Cada treeitem es una columna: su tarjeta arriba, centrada, y (si está
+   expandido) su fila de hijos debajo. Los hermanos se reparten en horizontal. */
+.treeitem {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* ---- Host con staff lateral (caso Rectoría) ----
+   Rectoría tiene tres bloques de hijos: columnas de staff a la IZQUIERDA y la
+   DERECHA, y la fila de vicerrectorías ABAJO. Se dispone con grid:
+     fila 1:  [ izq ] [ card ] [ der ]
+     fila 2:  [  .  ] [ abajo ] [  .  ]
+   La tarjeta queda centrada entre las dos columnas de staff y las vicerrectorías
+   cuelgan debajo de la tarjeta (no de las columnas). El orden del DOM es
+   card → staff-izq → staff-der → grupo-abajo; las áreas lo recolocan. */
+/* El host (Rectoría) se compone en DOS filas apiladas:
+     fila 1: [staff izq] [tarjeta Rectoría] [staff der]  → flex horizontal pegado
+     fila 2: las vicerrectorías, centradas bajo la tarjeta de Rectoría.
+   Se evita CSS grid porque el gran ancho de las vicerrectorías ensanchaba la
+   columna central y empujaba el staff lejos de Rectoría. Con el enfoque de dos
+   bloques, la fila de staff mantiene sus propios gaps pequeños (el brazo de cada
+   columna toca la tarjeta) y las vicerrectorías cuelgan debajo sin afectar la
+   posición del staff.
+   El orden del DOM es card → staff-izq → staff-der → grupo-abajo; se reordena
+   con `order` y un wrapper flex. */
+.treeitemStaffHost {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Fila 1: staff izquierdo, Rectoría y staff derecho, pegados con un gap pequeño
+   igual al brazo, de modo que el brazo de cada columna toca la tarjeta.
+   Es un grid de 3 columnas con la CENTRAL fija al ancho de la tarjeta (`--org-
+   card-w`) y las laterales flexibles e iguales (`1fr`). Así la tarjeta de
+   Rectoría queda SIEMPRE en el centro geométrico de la fila aunque las dos
+   columnas de staff tengan anchos distintos; de ese centro parte luego la
+   bajada hacia las vicerrectorías, que cuelgan centradas bajo la tarjeta (no
+   bajo el host), evitando el doble trazo vertical que aparecía cuando la bajada
+   del grupo y la derivación de una vicerrectoría casi coincidían. */
+.staffRow {
+  align-items: flex-start;
+  column-gap: var(--org-staff-arm);
+  display: grid;
+  /* Tres columnas de ANCHO FIJO: staff izquierdo, Rectoría, staff derecho, todas
+     dimensionadas a su contenido (`--org-staff-col` = ancho de tarjeta). Con
+     `justify-content: center` el bloque de las tres columnas se centra como un
+     todo y NO se reparte el ancho sobrante del contenedor (que antes separaba el
+     staff de Rectoría): así cada columna de staff queda a una separación
+     constante (`column-gap: --org-staff-arm`) de Rectoría, y los brazos/codos de
+     ancho fijo las alcanzan. Rectoría, al ser la columna central entre dos
+     laterales idénticas, queda centrada. */
+  grid-template-columns:
+    var(--org-staff-col)
+    var(--org-card-w)
+    var(--org-staff-col);
+  justify-content: center;
+  justify-items: center;
+}
+/* La tarjeta de Rectoría ocupa la columna central; cada columna de staff, una
+   lateral (izquierda a la izquierda, derecha a la derecha). */
+.staffRow > .staffCol[data-lado="izquierda"] {
+  grid-column: 1;
+  justify-self: end;
+}
+.staffRow > .staffCenter {
+  grid-column: 2;
+  /* Se estira a toda la altura de la fila de staff: la tarjeta queda arriba y el
+     tallo ocupa el resto, llevando el pie de la columna central hasta el fondo
+     del staff. */
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: var(--org-card-w);
+}
+/* Baja un poco la tarjeta de Rectoría respecto a la primera fila del staff, para
+   que no quede pegada al tope. El tallo (que sigue a continuación) absorbe el
+   desplazamiento, así que la bajada a las vicerrectorías no cambia. La variable
+   `--org-rectoria-offset` se define a nivel de `.diagramWrap` (para que también
+   la vean los brazos del staff, en otra rama del DOM) y aquí se aplica como
+   margen de la tarjeta. Ajusta ese valor para subir o bajar Rectoría. */
+.staffCenter > [data-org-card] {
+  margin-top: var(--org-rectoria-offset);
+}
+/* El tallo crece para empujar su pie hasta el fondo de la fila de staff y, a la
+   vez, ES el tramo visible de la bajada de autoridad desde el pie de la tarjeta
+   de Rectoría hasta el fondo del staff. Su `::after` prolonga la línea el último
+   tramo (`--org-v-gap`) hasta la barra de las vicerrectorías. */
+.staffCenter > .staffStem {
+  background: var(--org-line);
+  flex: 1;
+  position: relative;
+  width: var(--org-line-w);
+  z-index: 1;
+}
+.staffCenter > .staffStem::after {
+  background: var(--org-line);
+  content: "";
+  left: 50%;
+  position: absolute;
+  top: 100%;
+  /* El stem termina en el fondo del staff; este tramo lo prolonga hasta la barra
+     de las vicerrectorías. La barra está una `--org-v-gap` por debajo del fondo
+     del staff (porque el grupo de vicerrectorías del host reserva
+     `2 * --org-v-gap` de `padding-top`, ver `.treeitemStaffHost > .group`), así
+     que este tramo mide exactamente `--org-v-gap` y la línea termina JUSTO en la
+     barra, sin sobrepasarla. */
+  height: var(--org-v-gap);
+  transform: translateX(-50%);
+  width: var(--org-line-w);
+}
+
+/* Separación entre la fila de staff y la fila de vicerrectorías: el grupo del
+   host reserva `2 * --org-v-gap` de `padding-top` (el doble del normal) para que
+   la barra de las vicerrectorías quede `--org-v-gap` POR DEBAJO del fondo del
+   staff. Así la última tarjeta de staff (p. ej. Unidad de Relaciones) no se
+   solapa con la barra, y el stem llega limpio a ella. */
+.treeitemStaffHost > .group {
+  padding-top: calc(2 * var(--org-v-gap));
+}
+.staffRow > .staffCol[data-lado="derecha"] {
+  grid-column: 3;
+  justify-self: start;
+}
+
+/* ---- Columna de staff (a un costado de Rectoría) ----
+   Conexión fiel a la imagen (misma mecánica que la columna vertical de las
+   vicerrectorías, que funciona bien): la columna reserva en su lado INTERNO (el
+   que mira a Rectoría) un canal de ancho `--org-staff-connector` mediante un
+   margen; en ese canal va la ESPINA vertical, de la que salen:
+     - un CODO por tarjeta (de la espina al borde interno de cada tarjeta), y
+     - un BRAZO desde la primera tarjeta hacia Rectoría (cubre el gap de la fila).
+   Al usar el margen interno (no padding) la espina queda a una distancia fija y
+   constante del borde de las tarjetas, igual en ambos lados, sin huecos. */
+.staffCol {
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--org-staff-gap);
+  list-style: none;
+  margin: 0;
+  position: relative;
+  width: var(--org-staff-col);
+}
+
+.staffCol > .treeitem {
+  align-items: stretch;
+  position: relative;
+  width: 100%;
+}
+
+/* Las tarjetas de staff lateral NO elevan su z-index (a diferencia del resto,
+   que usa `z-index: 2` para tapar las líneas que pasan por detrás). Así el BRAZO
+   que sale de la primera tarjeta de staff hacia Rectoría —dibujado como su
+   `::after`— se apila en el flujo normal y queda POR DETRÁS de la tarjeta de
+   Rectoría (que sí tiene `z-index: 2`) donde se solapan, en lugar de montarse
+   encima. El brazo puede así ser largo (conectar con la espina) sin invadir
+   visualmente a Rectoría. */
+.staffCol > .treeitem > .card {
+  z-index: auto;
+}
+
+/* CODO horizontal de la espina a cada tarjeta (a la altura media de la tarjeta,
+   ~1.35rem desde su borde superior). En la columna izquierda sale por el borde
+   DERECHO de la tarjeta; en la derecha, por el IZQUIERDO. */
+.staffCol > .treeitem::before {
+  background: var(--org-line);
+  content: "";
+  height: var(--org-line-w);
+  pointer-events: none;
+  position: absolute;
+  top: 1.35rem;
+  width: var(--org-staff-connector);
+}
+.staffCol[data-lado="izquierda"] > .treeitem::before {
+  right: calc(-1 * var(--org-staff-connector));
+}
+.staffCol[data-lado="derecha"] > .treeitem::before {
+  left: calc(-1 * var(--org-staff-connector));
+}
+
+/* Codo de ASESORÍA punteado (Planeación y Tecnologías a la izquierda). */
+.staffCol > .treeitem[data-relacion="asesoria"]::before {
+  background: none;
+  border-top: var(--org-line-w) dashed var(--org-line);
+  height: 0;
+}
+
+/* ESPINA vertical continua: cada tarjeta dibuja el tramo que va de SU codo
+   (`top: 1.35rem`) hasta el codo de la tarjeta SIGUIENTE. El extremo inferior se
+   ancla al fondo de la tarjeta actual (`bottom` negativo), de modo que el tramo
+   cubre siempre el hueco entre tarjetas SIN depender de su altura (que varía
+   según el largo del texto). Así los tramos de todas las tarjetas se encadenan y
+   forman una sola línea vertical continua entre el primer codo y el último.
+
+   El codo de la siguiente tarjeta está a `--org-staff-gap` (separación entre
+   tarjetas) + `1.35rem` (su codo) por debajo del fondo de la tarjeta actual. */
+.staffCol > .treeitem::after {
+  background: var(--org-line);
+  bottom: calc(-1 * (var(--org-staff-gap) + 1.35rem));
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  top: 1.35rem;
+  width: var(--org-line-w);
+}
+.staffCol[data-lado="izquierda"] > .treeitem::after {
+  right: calc(-1 * var(--org-staff-connector));
+}
+.staffCol[data-lado="derecha"] > .treeitem::after {
+  left: calc(-1 * var(--org-staff-connector));
+}
+/* La ÚLTIMA tarjeta no tiene siguiente: su tramo termina en su propio codo (no
+   se prolonga hacia abajo). */
+.staffCol > .treeitem:last-child::after {
+  bottom: auto;
+  height: var(--org-line-w);
+}
+
+/* ---- Separación AUTORIDAD (sólida) vs ASESORÍA (punteada) en el staff ----
+   Dentro de una columna de staff conviven oficinas de mando (línea sólida) y de
+   asesoría (línea punteada). Para que se lean como DOS grupos, se mete un hueco
+   extra (`--org-staff-sep`) antes del PRIMER nodo de asesoría —el que viene
+   después de uno que no lo es— y se PARTE la espina ahí: el bloque sólido y el
+   punteado quedan con su propia espina vertical, no una sola continua. */
+
+/* Hueco extra antes del primer nodo de asesoría del grupo. */
+.staffCol > .treeitem:not([data-relacion="asesoria"]) + .treeitem[data-relacion="asesoria"] {
+  margin-top: var(--org-staff-sep);
+}
+
+/* El nodo de AUTORIDAD que precede a uno de asesoría corta aquí su espina (no la
+   prolonga hacia el bloque punteado): se comporta como "último" de su bloque. */
+.staffCol > .treeitem:not([data-relacion="asesoria"]):has(+ .treeitem[data-relacion="asesoria"])::after {
+  bottom: auto;
+  height: var(--org-line-w);
+}
+
+/* El PRIMER nodo de asesoría arranca su propia espina en su codo (no sube a
+   enlazar con el bloque sólido de arriba), igual que haría un primer hijo. */
+.staffCol > .treeitem:not([data-relacion="asesoria"]) + .treeitem[data-relacion="asesoria"]::after {
+  top: 1.35rem;
+}
+
+/* La ESPINA del bloque de ASESORÍA se pinta PUNTEADA (como sus codos y su
+   conexión a Rectoría): toda la ruta de asesoría es punteada, de principio a
+   fin. Se usa un borde (no `background`) para trazar el punteado vertical. */
+.staffCol > .treeitem[data-relacion="asesoria"]::after {
+  background: none;
+  width: 0;
+}
+.staffCol[data-lado="izquierda"] > .treeitem[data-relacion="asesoria"]::after {
+  border-left: var(--org-line-w) dashed var(--org-line);
+}
+.staffCol[data-lado="derecha"] > .treeitem[data-relacion="asesoria"]::after {
+  border-right: var(--org-line-w) dashed var(--org-line);
+}
+
+/* BRAZO horizontal que conecta la ESPINA de cada columna de staff con la tarjeta
+   de Rectoría, a la altura del codo de la primera tarjeta (≈ a la altura de
+   Rectoría). Cruza el gap del grid (`--org-staff-arm`) desde la espina (que está
+   a `--org-staff-connector` del borde de la tarjeta) hasta Rectoría. Se dibuja
+   en la PRIMERA tarjeta de cada columna. */
+.staffCol > .treeitem:first-child > .card::after {
+  background: var(--org-line);
+  content: "";
+  height: var(--org-line-w);
+  pointer-events: none;
+  position: absolute;
+  /* Sale a la altura del CENTRO de Rectoría: como Rectoría se bajó
+     `--org-rectoria-offset`, el brazo se baja la misma cantidad respecto al codo
+     de la primera tarjeta de staff (`1.35rem`), de modo que entra por el centro
+     de Rectoría y no por su borde superior. */
+  top: calc(1.35rem + var(--org-rectoria-offset, 0rem));
+  width: var(--org-staff-arm);
+}
+.staffCol[data-lado="izquierda"] > .treeitem:first-child > .card::after {
+  right: calc(-1.3 * var(--org-staff-arm));
+}
+.staffCol[data-lado="derecha"] > .treeitem:first-child > .card::after {
+  left: calc(-1.3 * var(--org-staff-arm));
+}
+
+/* BRAZO PUNTEADO del bloque de ASESORÍA hacia el tronco de autoridad que baja de
+   Rectoría. Se dibuja en el PRIMER nodo de asesoría (el que viene tras uno de
+   autoridad) y va, a la altura de su codo, desde su espina hasta el eje central
+   (donde baja el `.staffStem` de Rectoría). Así las oficinas asesoras quedan
+   unidas a Rectoría con una línea TODA punteada (codos + espina + este brazo).
+   El ancho llega desde la espina hasta el centro de Rectoría: el gap del staff
+   (`--org-staff-arm`) más media tarjeta de Rectoría (`--org-card-w / 2`). */
+.staffCol > .treeitem:not([data-relacion="asesoria"]) + .treeitem[data-relacion="asesoria"] > .card::after {
+  border-top: var(--org-line-w) dashed var(--org-line);
+  content: "";
+  height: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 3.2rem;
+  width: var(--org-asesoria-subida, 2.7rem);
+}
+.staffCol[data-lado="izquierda"] > .treeitem:not([data-relacion="asesoria"]) + .treeitem[data-relacion="asesoria"] > .card::after {
+  right: calc(-0.3 * (var(--org-staff-arm) + var(--org-card-w) / 2 + var(--org-staff-connector)));
+}
+.staffCol[data-lado="derecha"] > .treeitem:not([data-relacion="asesoria"]) + .treeitem[data-relacion="asesoria"] > .card::after {
+  left: calc(-1 * (var(--org-staff-arm) + var(--org-card-w) / 2 + var(--org-staff-connector)));
+}
+
+/* TRAMO VERTICAL PUNTEADO del brazo de asesoría: sube desde el codo del primer
+   nodo de asesoría hasta la altura del brazo de autoridad de Rectoría, formando
+   el escalón de la imagen oficial. Se coloca en un punto INTERMEDIO del brazo
+   horizontal (`--org-asesoria-codo`, a la izquierda del eje central) para no
+   solaparse con el tronco sólido de autoridad que baja por el eje. El brazo
+   horizontal superior (hacia el eje) lo completa el `::after` del mismo nodo con
+   su alcance hasta el eje. `--org-asesoria-subida` controla cuánto sube. */
+.staffCol > .treeitem:not([data-relacion="asesoria"]) + .treeitem[data-relacion="asesoria"] > .card::before {
+  border-left: var(--org-line-w) dashed var(--org-line);
+  content: "";
+  height: var(--org-asesoria-subida, 9rem);
+  pointer-events: none;
+  position: absolute;
+  bottom: calc(100% - 3.2rem);
+  width: 0;
+}
+.staffCol[data-lado="izquierda"] > .treeitem:not([data-relacion="asesoria"]) + .treeitem[data-relacion="asesoria"] > .card::before {
+  right: calc(-3.5 * var(--org-asesoria-codo, 1.6rem));
+}
+.staffCol[data-lado="derecha"] > .treeitem:not([data-relacion="asesoria"]) + .treeitem[data-relacion="asesoria"] > .card::before {
+  left: calc(-1 * var(--org-asesoria-codo, 1.6rem));
+}
+
+/* Grupo de hijos: fila horizontal bajo el padre. El padding-top reserva el
+   espacio del conector vertical padre→barra. */
+.group {
+  display: flex;
+  justify-content: center;
+  list-style: none;
+  margin: 0;
+  padding: var(--org-v-gap) 0 0;
+  position: relative;
+}
+
+/* Separación horizontal entre ramas hermanas. */
+.group > .treeitem {
+  padding: 0 var(--org-h-gap);
+}
+
+/* ---- Conectores en CSS (peine de organigrama) ----
+   Para cada padre con hijos se dibujan tres piezas, todas con pseudo-elementos
+   decorativos (sin captura de puntero, así un clic no colapsa la rama):
+
+   1) BAJADA del padre: tramo vertical desde el pie de la tarjeta padre hasta la
+      barra horizontal. Se dibuja en el `.group` (`::before`), centrado.
+   2) DERIVACIÓN de cada hijo: tramo vertical desde la barra hasta el tope de la
+      tarjeta hija (`.treeitem::before`). ES el segmento que lleva el estilo de
+      la relación del hijo (sólido = autoridad, punteado = asesoría).
+   3) BARRA horizontal entre hermanos: une las derivaciones de todos los hijos a
+      la altura superior del grupo (`.treeitem::after`, recortada en el primer y
+      último hijo para no sobresalir de los extremos).
+
+   El estilo de relación va SOLO en la derivación vertical de cada hijo, nunca en
+   la barra ni en la bajada del padre (que son neutras/sólidas); así, en un grupo
+   mixto como el CSU (tres consejos de asesoría + Rectoría de autoridad), la ruta
+   de autoridad hasta la Rectoría nunca atraviesa una línea punteada. Un hijo
+   único omite la barra (no hay hermanos que unir). */
+
+/* 1) Bajada del padre: del pie de su tarjeta a la barra de hijos. */
+.group::before {
+  background: var(--org-line);
+  content: "";
+  height: var(--org-v-gap);
+  left: 50%;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  width: var(--org-line-w);
+}
+
+/* Excepción del host de staff (Rectoría): su tarjeta NO queda centrada sobre el
+   grupo de vicerrectorías (el staff lateral descentra la fila respecto al
+   grupo), de modo que la bajada del grupo (centrada en el grupo) y la derivación
+   de la vicerrectoría que cae bajo ella aparecían como un DOBLE TRAZO casi
+   superpuesto. Para el host de staff la bajada del padre NO la dibuja el grupo,
+   sino la propia tarjeta de Rectoría (ver `.staffRow > [data-org-card]::after`
+   más abajo), garantizando un único trazo alineado con el centro de la tarjeta. */
+.treeitemStaffHost > .group::before {
+  content: none;
+}
+
+/* La bajada de autoridad del host de staff (Rectoría → vicerrectorías) la dibuja
+   el `.staffStem` de la columna central (ver `.staffCenter > .staffStem`), que
+   se estira con el staff y cubre toda su altura variable. */
+
+/* 2) Derivación vertical de cada hijo: de la barra al tope de su tarjeta. */
+.group > .treeitem::before {
+  background: var(--org-line);
+  content: "";
+  height: var(--org-v-gap);
+  left: 50%;
+  pointer-events: none;
+  position: absolute;
+  top: calc(-1 * var(--org-v-gap));
+  transform: translateX(-50%);
+  width: var(--org-line-w);
+}
+
+/* La derivación de un hijo en relación de ASESORÍA se pinta punteada. Se usa un
+   borde (no background) para poder trazar el punteado vertical. */
+.group > .treeitem[data-relacion="asesoria"]::before {
+  background: none;
+  border-left: var(--org-line-w) dashed var(--org-line);
+  width: 0;
+}
+
+/* 3) Barra horizontal entre hermanos, a la altura superior del grupo. Cada hijo
+      aporta su medio tramo; el primero cubre de su centro hacia la derecha y el
+      último de su centro hacia la izquierda, de modo que la barra llega justo a
+      los centros de los hijos de los extremos (sin sobresalir). */
+.group > .treeitem::after {
+  background: var(--org-line);
+  content: "";
+  height: var(--org-line-w);
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  top: calc(-1 * var(--org-v-gap));
+  width: 100%;
+}
+
+/* Extremos: recortan la barra a la mitad para no sobresalir de la primera/última
+   derivación. */
+.group > .treeitem:first-child::after {
+  left: 50%;
+  width: 50%;
+}
+.group > .treeitem:last-child::after {
+  width: 50%;
+}
+
+/* Hijo único: no hay hermanos, así que la barra horizontal sobra. */
+.group > .treeitem:only-child::after {
+  display: none;
+}
+
+/* ---- Grupo de ASESORÍA (consejos del CSU) ----
+   Cuando todas las derivaciones de un grupo son de asesoría (los tres consejos
+   bajo el CSU), TODO el peine se pinta punteado como en la imagen oficial: la
+   bajada del CSU, la barra horizontal entre consejos y las derivaciones. Se usa
+   `border` (no `background`) para poder trazar el punteado. */
+.groupAsesoria::before {
+  background: none;
+  border-left: var(--org-line-w) dashed var(--org-line);
+  width: 0;
+}
+.groupAsesoria > .treeitem::after {
+  background: none;
+  border-top: var(--org-line-w) dashed var(--org-line);
+  height: 0;
+}
+.groupAsesoria > .treeitem::before {
+  background: none;
+  border-left: var(--org-line-w) dashed var(--org-line);
+  width: 0;
+}
+
+/* ---- Cúpula (CSU → consejos → Rectoría) ----
+   Reproduce la imagen oficial en tres niveles verticales: el CSU (tarjeta del
+   propio treeitem), debajo la fila de consejos de asesoría encerrados en un
+   RECTÁNGULO PUNTEADO (asesoría), y debajo Rectoría centrada. La línea de
+   AUTORIDAD (sólida) baja del CSU por el centro y CRUZA el rectángulo punteado
+   hasta Rectoría, igual que en la imagen oficial.
+
+   Piezas (como en la imagen oficial):
+     - Tramo SÓLIDO CSU → barra superior del rectángulo (`.groupAsesoria::before`
+       sobreescrito a sólido).
+     - RECTÁNGULO PUNTEADO de los consejos: barra superior + derivaciones a cada
+       consejo (`.groupAsesoria > .treeitem::after/::before`) y barra INFERIOR
+       que lo cierra (`.groupAsesoria::after`).
+     - Tramo SÓLIDO barra inferior → Rectoría (`.cupulaRectoria::before`).
+   La ruta de autoridad (sólida) entra por arriba del rectángulo y sale por
+   abajo hacia Rectoría; los consejos cuelgan del rectángulo punteado.
+
+   `--org-cupula-gap` separa el CSU de la fila de consejos (mayor que el gap
+   normal, para que el CSU no quede pegado a la barra punteada). */
+.cupula {
+  --org-cupula-gap: calc(var(--org-v-gap) * 2.2);
+  /* Distancia de la BARRA punteada superior al tope de las tarjetas de consejo.
+     Es PEQUEÑA a propósito: así la barra queda cerca de los consejos (no del
+     CSU), y el tramo sólido de autoridad CSU→barra ocupa el resto del
+     `--org-cupula-gap`, separando el CSU de la línea punteada. */
+  --org-cupula-barra: 1.7rem;
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* Tramo SUPERIOR de la bajada sólida de autoridad: del pie del CSU hasta la
+   barra superior del rectángulo de consejos. Se dibuja en el grupo de consejos
+   (que ya está separado del CSU por `--org-cupula-gap`), sobreescribiendo la
+   bajada PUNTEADA que `.groupAsesoria::before` hereda: la ruta CSU→Rectoría es
+   de autoridad (sólida), no de asesoría. Queda por encima (`z-index`) para que
+   cruce limpio la barra punteada. */
+.cupula > .groupAsesoria {
+  padding-top: var(--org-cupula-gap);
+}
+.cupula > .groupAsesoria::before {
+  background: var(--org-line);
+  border-left: 0;
+  height: var(--org-cupula-gap);
+  width: var(--org-line-w);
+  z-index: 1;
+}
+
+/* BARRA superior punteada y DERIVACIONES punteadas a cada consejo: se colocan a
+   `--org-cupula-barra` del tope de las tarjetas (cerca de los consejos), no a la
+   altura del pie del CSU. Así la barra queda separada del CSU; el tramo sólido
+   de autoridad cubre el espacio entre ambos. */
+.cupula > .groupAsesoria > .treeitem::after {
+  top: calc(-1 * var(--org-cupula-barra));
+}
+.cupula > .groupAsesoria > .treeitem::before {
+  top: calc(-1 * var(--org-cupula-barra));
+  height: var(--org-cupula-barra);
+}
+
+/* Barra punteada INFERIOR del rectángulo de consejos: cruza por debajo de los
+   tres consejos a la misma anchura que la barra superior, cerrando el
+   rectángulo de asesoría. Se ancla al grupo de consejos (`.groupAsesoria`) para
+   compartir su ancho. */
+.groupAsesoria::after {
+  border-top: var(--org-line-w) dashed var(--org-line);
+  bottom: 0;
+  content: "";
+  left: 50%;
+  pointer-events: none;
+  position: absolute;
+  transform: translateX(-50%);
+  /* Ancho hasta los centros de los consejos de los extremos: coincide con el de
+     la barra superior (el grupo menos medio hijo a cada lado). */
+  width: calc(100% - var(--org-card-w) - 2 * var(--org-h-gap));
+}
+
+/* El grupo de consejos necesita ser contenedor posicionado para anclar su barra
+   inferior, y reservar abajo el grosor de esa barra. `align-items: stretch`
+   iguala la altura de los tres consejos, de modo que sus PIES quedan a la misma
+   altura y las derivaciones punteadas inferiores (ver abajo) son un tramo fijo. */
+.groupAsesoria {
+  align-items: stretch;
+  padding-bottom: var(--org-v-gap);
+  position: relative;
+}
+/* Cada treeitem de consejo estira su tarjeta a la altura común de la fila. */
+.cupula > .groupAsesoria > .treeitem {
+  justify-content: flex-start;
+}
+.cupula > .groupAsesoria > .treeitem > .card {
+  height: 100%;
+}
+
+/* DERIVACIONES punteadas INFERIORES: unen la barra inferior con el PIE de los
+   consejos de los extremos (Académico y Gestión). Van del pie de cada tarjeta
+   (`top: 100%`) hacia abajo hasta la barra inferior (`--org-v-gap`). Como los
+   tres consejos ahora tienen la misma altura, el pie es común y el tramo es
+   fijo. El consejo central (Participación) no lleva derivación punteada: está en
+   el eje de autoridad (línea sólida). */
+.cupula > .groupAsesoria > .treeitem:first-child > .card::before,
+.cupula > .groupAsesoria > .treeitem:last-child > .card::before {
+  border-left: var(--org-line-w) dashed var(--org-line);
+  content: "";
+  height: var(--org-v-gap);
+  left: 50%;
+  pointer-events: none;
+  position: absolute;
+  top: 100%;
+  width: 0;
+}
+
+/* Grupo que contiene únicamente a Rectoría, centrado bajo el CSU. Su bajada
+   vertical (sólida, autoridad) conecta desde la barra inferior del rectángulo
+   de consejos hasta el tope de Rectoría. */
+.cupulaRectoria {
+  display: flex;
+  justify-content: center;
+  list-style: none;
+  margin: 0;
+  padding: var(--org-v-gap) 0 0;
+  position: relative;
+}
+
+/* Tramo SÓLIDO inferior de la bajada de autoridad: del PIE del Consejo de
+   Participación hasta el tope de Rectoría, atravesando la barra punteada
+   inferior. Se extiende `--org-v-gap` hacia ARRIBA de `.cupulaRectoria` (que
+   empieza en la barra inferior) para alcanzar el pie de Participación —que está
+   justo esa distancia por encima, dentro del `padding-bottom` del grupo de
+   consejos—, cerrando el hueco que quedaba entre Participación y Rectoría.
+   Se suma además `--org-rectoria-offset` porque Rectoría se bajó esa cantidad:
+   así la línea llega hasta su nuevo tope y no queda un hueco. */
+.cupulaRectoria::before {
+  background: var(--org-line);
+  content: "";
+  height: calc(2 * var(--org-v-gap) + var(--org-rectoria-offset, 0rem));
+  left: 50%;
+  pointer-events: none;
+  position: absolute;
+  top: calc(-1 * var(--org-v-gap));
+  transform: translateX(-50%);
+  width: var(--org-line-w);
+}
+
+/* ---- Dos columnas (Vicerrectoría de Formación) ----
+   Coloca lado a lado dos columnas verticales de hijos (facultades | apoyo),
+   como en la imagen oficial. Cada columna es un `.groupVertical` con su propio
+   tronco y codos; se separan con un gap horizontal. Ambas arrancan a la misma
+   altura bajo la vicerrectoría. */
+.dosColumnas {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--org-h-gap);
+  position: relative;
+}
+
+/* En el caso de dos columnas, cada columna gestiona su propio tronco; se evita
+   que el margen superior se duplique dejándolo como en una columna normal. El
+   margen superior reserva el espacio del peine que conecta Formación con ambas
+   columnas (bajada central + barra). */
+.dosColumnas > .groupVertical {
+  margin-top: calc(var(--org-v-gap) + 10px);
+}
+
+/* El TRONCO del primer hijo de cada columna de `.dosColumnas` debe subir hasta
+   la BARRA del peine, que está a `--org-v-gap` del pie de Formación. Como la
+   columna se separa `var(--org-v-gap) + 10px` (su `margin-top`), el tronco del
+   primer hijo —que por defecto sube solo `--org-v-gap`— quedaba 10px corto y
+   dejaba un hueco entre la barra y el tronco. Aquí sube la distancia completa
+   del margen para cerrar ese hueco y unir la columna con el peine. */
+.dosColumnas > .groupVertical > .treeitem:first-child::after {
+  top: calc(-1 * (var(--org-v-gap) + 10px));
+}
+
+/* Peine que conecta la Vicerrectoría de Formación con sus DOS columnas
+   (facultades | apoyo). Sin él, cada columna subía su tronco por su propia
+   indentación y quedaba "suelta", sin tocar el pie de la vicerrectoría.
+
+   Geometría: el tronco de cada columna está a `--org-vindent/2` del borde
+   izquierdo de SU columna.
+     - tronco IZQUIERDO: a `--org-vindent/2` del borde izquierdo de `.dosColumnas`.
+     - tronco DERECHO: a `--org-card-w + --org-h-gap + --org-vindent*1.5` del
+       mismo borde (ancho de la columna izquierda + gap + media indentación de la
+       columna derecha).
+   La BAJADA central sale del centro de la tarjeta de Formación (50% de
+   `.dosColumnas`, que es donde la tarjeta queda centrada) y la BARRA horizontal
+   une ambos troncos; como el 50% cae entre los dos troncos, la bajada toca la
+   barra y el conjunto queda conectado. */
+.dosColumnas {
+  --org-dos-tronco-izq: calc(var(--org-vindent) / 2);
+  --org-dos-tronco-der: calc(
+    var(--org-card-w) + var(--org-h-gap) + var(--org-vindent) * 1.5
+  );
+}
+
+/* Bajada central: del pie de Formación al nivel de la barra, centrada bajo la
+   tarjeta (50% de `.dosColumnas`). */
+.dosColumnas::before {
+  background: var(--org-line);
+  content: "";
+  height: var(--org-v-gap);
+  left: 50%;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  width: var(--org-line-w);
+}
+
+/* Barra horizontal: une el tronco de la columna izquierda con el de la derecha,
+   a la altura donde termina la bajada central (justo bajo Formación). */
+.dosColumnas::after {
+  background: var(--org-line);
+  content: "";
+  height: var(--org-line-w);
+  left: var(--org-dos-tronco-izq);
+  pointer-events: none;
+  position: absolute;
+  top: var(--org-v-gap);
+  width: calc(var(--org-dos-tronco-der) - var(--org-dos-tronco-izq));
+}
+
+/* Cada columna sube su tronco hasta la barra. El primer hijo de cada columna ya
+   extiende su tronco a `-org-v-gap` (regla general de `.groupVertical`), de modo
+   que enlaza con la barra situada en `top: var(--org-v-gap)`. */
+
+/* ---- Grupo VERTICAL (columna indentada tipo "árbol de archivos") ----
+   Replica la disposición de la imagen: los hijos de una vicerrectoría (y de
+   cualquier nivel más profundo) se apilan hacia ABAJO en una columna indentada,
+   no en una fila horizontal. Conectores:
+     - TRONCO: una línea vertical que baja desde el centro inferior de la tarjeta
+       padre por la columna de indentación (`.groupVertical::before`).
+     - CODO por hijo: un tramo horizontal desde ese tronco hasta el borde
+       izquierdo de la tarjeta del hijo (`.groupVertical > .treeitem::before`),
+       a la altura media de la tarjeta. El estilo de relación (asesoría punteada)
+       va en el codo. El último hijo recorta el tronco a su altura.
+   `--org-vindent` es la sangría de la columna; el tronco va a su mitad. */
+.groupVertical {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--org-vrow-gap);
+  list-style: none;
+  margin: var(--org-v-gap) 0 0;
+  padding: 0 0 0 var(--org-vindent);
+  position: relative;
+}
+
+/* Cada fila de la columna alinea su tarjeta; el treeitem sigue siendo flex
+   column para poder anidar (un hijo con sus propios hijos verticales). La
+   posición relativa ancla sus pseudo-elementos de conector. */
+.groupVertical > .treeitem {
+  align-items: flex-start;
+  width: auto;
+}
+
+/* TRONCO por hijo: cada treeitem dibuja su propio segmento vertical del tronco,
+   situado en la columna de indentación (a `--org-vindent/2` a la izquierda de la
+   tarjeta). Va desde el hueco superior (cubre el gap con el hermano anterior o,
+   en el primero, enlaza con el pie de la tarjeta padre) hasta el pie de su caja.
+   El ÚLTIMO hijo corta su tronco en el codo para que la línea termine ahí. */
+.groupVertical > .treeitem::after {
+  background: var(--org-line);
+  content: "";
+  left: calc(-1 * var(--org-vindent) / 2);
+  pointer-events: none;
+  position: absolute;
+  top: calc(-1 * var(--org-vrow-gap));
+  bottom: 0;
+  width: var(--org-line-w);
+}
+
+/* En el primer hijo, el tronco enlaza hacia arriba con el pie de la tarjeta
+   padre (cubre el margen `--org-v-gap`, mayor que el gap entre hermanos). */
+.groupVertical > .treeitem:first-child::after {
+  top: calc(-1 * var(--org-v-gap));
+}
+
+/* El último hijo corta el tronco en el codo (no baja hasta el pie de su caja). */
+.groupVertical > .treeitem:last-child::after {
+  bottom: auto;
+  height: calc(var(--org-vrow-gap) + 1.35rem);
+}
+
+/* Hijo ÚNICO de una columna vertical (p. ej. Unidad de Novedades bajo Talento
+   Humano, o Almacén General e Inventarios bajo Infraestructura): es a la vez
+   primero y último. El tronco debe ir desde el pie de la tarjeta padre
+   (`-org-v-gap`) hasta su propio codo (`1.35rem`), sin heredar el `height`
+   recortado del caso `:last-child` (pensado para cuando hay hermanos arriba).
+   Sin esta regla el tramo arranca en `-org-v-gap` pero solo mide
+   `vrow-gap + 1.35rem`, quedando corto y dejando el nodo desconectado. */
+.groupVertical > .treeitem:only-child::after {
+  top: calc(-1 * var(--org-v-gap));
+  bottom: auto;
+  height: calc(var(--org-v-gap) + 1.35rem);
+}
+
+/* CODO horizontal del tronco a la tarjeta del hijo, a su altura media. */
+.groupVertical > .treeitem::before {
+  background: var(--org-line);
+  content: "";
+  height: var(--org-line-w);
+  left: calc(-1 * var(--org-vindent) / 2);
+  pointer-events: none;
+  position: absolute;
+  top: 1.35rem;
+  width: calc(var(--org-vindent) / 2);
+}
+
+/* Codo de asesoría: punteado. */
+.groupVertical > .treeitem[data-relacion="asesoria"]::before {
+  background: none;
+  border-top: var(--org-line-w) dashed var(--org-line);
+  height: 0;
+}
+
+/* En móvil se reducen las separaciones vertical y horizontal entre nodos para
+   aprovechar el ancho; toda la geometría del peine se deriva de estas
+   variables, así que las piezas siguen alineadas. */
+@media (max-width: 767px) {
+  .diagramWrap {
+    --org-v-gap: 1.1rem;
+    --org-h-gap: 0.4rem;
+  }
+}
+
+/* El foco de teclado rodea SOLO la tarjeta del treeitem enfocado, nunca su
+   subárbol: el `<li role="treeitem">` contiene también el grupo de hijos, así
+   que un outline sobre el `<li>` abarcaría toda la rama. */
+.treeitem:focus-visible {
+  outline: none;
+}
+
+.treeitem:focus-visible > .card {
+  outline: 3px solid var(--institutional-gold);
+  outline-offset: 2px;
+}
+
+/* ---- Tarjeta compacta (presentación dentro del treeitem) ----
+   Solo icono + nombre; el resto del detalle (tipo, descripción, responsable)
+   vive en el modal. Se ajusta al contenido (`width: max-content`) para que el
+   diagrama ocupe el ancho real de sus cajas y no franjas vacías. */
+.card {
+  align-items: center;
+  background: #fff;
+  /* Borde COMPLETO del color de familia (como en la imagen oficial): el color
+     lo fija cada clase .rojo/.dorado/.cian/.verde mediante `--org-acento`. */
+  --org-acento: #c9c4bc;
+  border: 2px solid var(--org-acento);
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+  display: flex;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  /* Ancho acotado: las ramas verticales apilan tarjetas de este ancho; el nombre
+     envuelve dentro de él para mantener columnas estrechas como en la imagen. */
+  width: var(--org-card-w);
+  padding: 0.4rem 0.6rem;
+  position: relative;
+  /* Por encima de los conectores (líneas): su fondo blanco opaco TAPA cualquier
+     línea que pase por detrás de la tarjeta, de modo que ningún conector se vea
+     cruzando sobre un nodo. Las líneas usan `z-index: 1` como máximo. */
+  z-index: 2;
+  text-align: left;
+  transition: box-shadow 0.15s ease, transform 0.1s ease;
+}
+
+.card:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.cardSelected {
+  box-shadow: 0 0 0 3px var(--institutional-gold);
+}
+
+.cardIcon {
+  align-items: center;
+  /* Círculo tenue del color de familia, como los íconos circulares de la imagen. */
+  background: color-mix(in srgb, var(--org-acento) 18%, #fff);
+  border-radius: 50%;
+  color: var(--org-acento);
+  display: flex;
+  flex-shrink: 0;
+  height: 1.85rem;
+  justify-content: center;
+  width: 1.85rem;
+}
+
+.cardName {
+  color: #1a1a1a;
+  flex: 1;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: var(--lh-snug);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.transicionMark {
+  color: var(--institutional-red);
+  font-weight: 700;
+}
+
+/* ---- Color de familia (tomado de la imagen oficial del organigrama v6) ----
+   Cada clase fija `--org-acento`, que la tarjeta usa para el borde completo y
+   el color del icono. Los tonos corresponden a los muestreados de la imagen:
+     rojo   #d21f26  (oficinas de control)
+     dorado #e6a700  (gobierno y staff dorado)
+     cian   #17a9d6  (oficinas/unidades administrativas)
+     verde  #5a9c3a  (vicerrectorías académicas, facultades, institutos, etc.) */
+.rojo {
+  --org-acento: #d21f26;
+}
+.dorado {
+  --org-acento: #e6a700;
+}
+.cian {
+  --org-acento: #17a9d6;
+}
+.verde {
+  --org-acento: #5a9c3a;
+}
+
+/* ---- Chevron de colapso por rama (botón real) ---- */
+.chevron {
+  align-items: center;
+  background: #f2efe9;
+  border: none;
+  border-radius: 50%;
+  color: #6b655c;
+  cursor: pointer;
+  display: inline-flex;
+  flex-shrink: 0;
+  height: 1.6rem;
+  justify-content: center;
+  margin-left: auto;
+  padding: 0;
+  width: 1.6rem;
+}
+
+.chevron:hover {
+  background: #e6e1d8;
+  color: #1a1a1a;
+}
+
+.chevron:focus-visible {
+  outline: 3px solid var(--institutional-gold);
+  outline-offset: 2px;
+}
+
+.chevronIcon {
+  height: 1rem;
+  transition: transform 0.15s ease;
+  width: 1rem;
+}
+
+.chevronOpen .chevronIcon {
+  transform: rotate(180deg);
+}
+
+/* Sin animación del chevron para quien prefiere movimiento reducido. */
+@media (prefers-reduced-motion: reduce) {
+  .chevronIcon {
+    transition: none;
+  }
+}
+
+/* ---- Modal de detalle ----
+   El detalle del nodo se abre bajo demanda en un diálogo modal centrado sobre
+   un fondo oscuro. Reemplaza al panel lateral anterior para liberar el ancho
+   del diagrama. El fondo (`.overlay`) captura el clic de cierre; el diálogo
+   (`.dialog`) atrapa el foco mientras está abierto (gestionado en el TSX). */
+.overlay {
+  align-items: center;
+  background: rgba(26, 26, 26, 0.55);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 1rem;
+  position: fixed;
+  /* Por encima del header fijo y la barra de pestañas sticky. */
+  z-index: 1000;
+}
+
+.dialog {
+  background: #fff;
+  border-top: 4px solid var(--institutional-red);
+  border-radius: 10px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  max-height: calc(100vh - 2rem);
+  max-width: 32rem;
+  overflow-y: auto;
+  padding: 1.5rem 1.5rem 1.75rem;
+  position: relative;
+  width: 100%;
+}
+
+.dialogClose {
+  align-items: center;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: #6b655c;
+  cursor: pointer;
+  display: inline-flex;
+  height: 2rem;
+  justify-content: center;
+  position: absolute;
+  right: 0.75rem;
+  top: 0.75rem;
+  width: 2rem;
+}
+
+.dialogClose:hover {
+  background: #f2efe9;
+  color: #1a1a1a;
+}
+
+.dialogClose:focus-visible {
+  outline: 3px solid var(--institutional-gold);
+  outline-offset: 2px;
+}
+
+.detailTipo {
+  color: var(--institutional-red);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  margin: 0 0 0.35rem;
+  text-transform: uppercase;
+}
+
+.detailNombre {
+  font-size: var(--fs-lg);
+  line-height: var(--lh-tight);
+  /* Deja aire a la derecha para no chocar con el botón de cierre del modal. */
+  margin: 0 2rem 1rem 0;
+}
+
+.detailList {
+  margin: 0 0 1rem;
+}
+
+.detailTerm {
+  color: #6b655c;
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin-top: 0.75rem;
+  text-transform: uppercase;
+}
+
+.detailDef {
+  color: #333;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  margin: 0.2rem 0 0;
+}
+
+.detailTransicion {
+  background: #fdf4e3;
+  border-left: 3px solid var(--institutional-gold);
+  color: #4a453d;
+  font-size: var(--fs-2xs);
+  line-height: var(--lh-normal);
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.65rem;
+}
+
+.detailLink {
+  color: var(--institutional-red);
+  display: inline-block;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  margin-top: 0.5rem;
+  text-decoration: underline;
+}
+
+.detailLink:hover {
+  color: var(--institutional-red-hover, #6f1313);
+}
+
+/* =========================================================
+   CORRECCIÓN: CONECTORES DE VICERRECTORÍA DE FORMACIÓN
+   ========================================================= */
+
+/* El tronco de cada columna debe comenzar exactamente
+   donde está la barra horizontal de dosColumnas. */
+
+.dosColumnas > .groupVertical > .treeitem:first-child::after {
+  top: -10;
+}
+
+/* Caso especial: cuando una columna tiene un solo elemento.
+   Evita que herede la altura incorrecta de :only-child. */
+
+.dosColumnas > .groupVertical > .treeitem:only-child::after {
+  top: 0;
+  bottom: auto;
+  height: 1.35rem;
+}

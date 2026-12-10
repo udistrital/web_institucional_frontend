@@ -53,27 +53,6 @@
   padding: clamp(1.5rem, 3vw, 2.25rem);
 }
 
-/* ---- Visor embebido del PDF ----
-   Se usa la relación de aspecto de una página carta (ancho/alto ≈ 1/1.3) para
-   que el documento se vea completo y no recortado. El visor ocupa buena parte
-   del viewport para que el organigrama se lea sin recurrir al zoom; el visor
-   nativo del navegador conserva su propio scroll interno. */
-.pdfViewer {
-  background: #f4f3f1;
-  border: 1px solid #e4e4e4;
-  border-radius: 8px;
-  margin: 0 0 1.75rem;
-  width: 100%;
-}
-.pdfFrame {
-  aspect-ratio: 1 / 1.3;
-  border: 0;
-  display: block;
-  min-height: 70vh;
-  max-height: 120vh;
-  width: 100%;
-}
-
 .descripcion {
   color: #333;
   font-size: var(--fs-base);
