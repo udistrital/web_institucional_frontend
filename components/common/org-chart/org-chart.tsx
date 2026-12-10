@@ -121,6 +121,13 @@ type OrgChartProps = {
 
 /** Transformación del lienzo: desplazamiento (x, y) y escala. */
 type Transform = { x: number; y: number; k: number };
+type TouchPoint = { x: number; y: number };
+type PinchTransform = {
+  distance: number;
+  k: number;
+  originX: number;
+  originY: number;
+};
 
 /** Chevron que rota según el estado de expansión del nodo. */
 function Chevron() {
@@ -211,6 +218,7 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
   const [transform, setTransform] = useState<Transform>({ x: 0, y: 0, k: 1 });
   const [arrastrando, setArrastrando] = useState(false);
   const [pantallaCompleta, setPantallaCompleta] = useState(false);
+  const pantallaCompletaAnterior = useRef(pantallaCompleta);
   const ajusteInicialRealizado = useRef(false);
   const ajusteCompletoPendiente = useRef(false);
   const ubicacionAntesAlternar = useRef<{
@@ -227,6 +235,8 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
     baseX: number;
     baseY: number;
   }>({ activo: false, movido: false, startX: 0, startY: 0, baseX: 0, baseY: 0 });
+  const puntosTactiles = useRef(new Map<number, TouchPoint>());
+  const pellizco = useRef<PinchTransform | null>(null);
 
   // El botón global está "todo expandido" cuando todos los nodos con hijos lo
   // están. Deriva su etiqueta/aria-expanded de este cálculo (sin estado propio).
@@ -326,6 +336,30 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
     [zoomEn],
   );
 
+  const iniciarPellizco = useCallback((base: Transform) => {
+    const viewport = viewportRef.current;
+    const puntos = Array.from(puntosTactiles.current.values()).slice(0, 2);
+    if (!viewport || puntos.length < 2) {
+      pellizco.current = null;
+      return;
+    }
+
+    const rect = viewport.getBoundingClientRect();
+    const cx = (puntos[0].x + puntos[1].x) / 2 - rect.left;
+    const cy = (puntos[0].y + puntos[1].y) / 2 - rect.top;
+    const distance = Math.max(
+      Math.hypot(puntos[1].x - puntos[0].x, puntos[1].y - puntos[0].y),
+      1,
+    );
+
+    pellizco.current = {
+      distance,
+      k: base.k,
+      originX: (cx - base.x) / base.k,
+      originY: (cy - base.y) / base.k,
+    };
+  }, []);
+
   // Zoom con la rueda del ratón, centrado en el puntero. Se registra como
   // listener NATIVO no-pasivo (en vez de onWheel de React, que es pasivo y no
   // permitiría `preventDefault`), para evitar que la rueda haga scroll de la
@@ -350,6 +384,35 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
     (event: React.PointerEvent<HTMLDivElement>) => {
       // Solo botón principal; ignora si el gesto arranca sobre un control.
       if (event.button !== 0) return;
+
+      if (event.pointerType === "touch") {
+        puntosTactiles.current.set(event.pointerId, {
+          x: event.clientX,
+          y: event.clientY,
+        });
+
+        if (puntosTactiles.current.size >= 2) {
+          gesto.current.activo = false;
+          gesto.current.movido = true;
+          setArrastrando(false);
+          iniciarPellizco(transform);
+          puntosTactiles.current.forEach((_, pointerId) => {
+            event.currentTarget.setPointerCapture(pointerId);
+          });
+        } else {
+          pellizco.current = null;
+          gesto.current = {
+            activo: true,
+            movido: false,
+            startX: event.clientX,
+            startY: event.clientY,
+            baseX: transform.x,
+            baseY: transform.y,
+          };
+        }
+        return;
+      }
+
       gesto.current = {
         activo: true,
         movido: false,
@@ -359,11 +422,43 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
         baseY: transform.y,
       };
     },
-    [transform.x, transform.y],
+    [iniciarPellizco, transform],
   );
 
   const onPointerMove = useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
+      if (event.pointerType === "touch") {
+        if (!puntosTactiles.current.has(event.pointerId)) return;
+        puntosTactiles.current.set(event.pointerId, {
+          x: event.clientX,
+          y: event.clientY,
+        });
+
+        const pinch = pellizco.current;
+        const puntos = Array.from(puntosTactiles.current.values()).slice(0, 2);
+        const viewport = viewportRef.current;
+        if (pinch && puntos.length === 2 && viewport) {
+          const rect = viewport.getBoundingClientRect();
+          const cx = (puntos[0].x + puntos[1].x) / 2 - rect.left;
+          const cy = (puntos[0].y + puntos[1].y) / 2 - rect.top;
+          const distance = Math.max(
+            Math.hypot(puntos[1].x - puntos[0].x, puntos[1].y - puntos[0].y),
+            1,
+          );
+          const k = Math.max(
+            Math.min(pinch.k * (distance / pinch.distance), ZOOM_MAX),
+            Math.min(ZOOM_MIN, pinch.k),
+          );
+          gesto.current.movido = true;
+          setTransform({
+            x: cx - pinch.originX * k,
+            y: cy - pinch.originY * k,
+            k,
+          });
+          return;
+        }
+      }
+
       const g = gesto.current;
       if (!g.activo) return;
       const dx = event.clientX - g.startX;
@@ -383,6 +478,40 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
   const onPointerUp = useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
       const g = gesto.current;
+
+      if (event.pointerType === "touch") {
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+          event.currentTarget.releasePointerCapture(event.pointerId);
+        }
+        puntosTactiles.current.delete(event.pointerId);
+
+        if (puntosTactiles.current.size >= 2) {
+          g.activo = false;
+          g.movido = true;
+          setArrastrando(false);
+          iniciarPellizco(transform);
+          return;
+        }
+
+        if (puntosTactiles.current.size === 1) {
+          const punto = Array.from(puntosTactiles.current.values())[0];
+          pellizco.current = null;
+          g.activo = true;
+          g.movido = true;
+          g.startX = punto.x;
+          g.startY = punto.y;
+          g.baseX = transform.x;
+          g.baseY = transform.y;
+          setArrastrando(false);
+          return;
+        }
+
+        pellizco.current = null;
+        g.activo = false;
+        if (g.movido) setArrastrando(false);
+        return;
+      }
+
       g.activo = false;
       if (g.movido) {
         setArrastrando(false);
@@ -390,7 +519,14 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
       }
       // Si no hubo arrastre, el click de la tarjeta se maneja normalmente.
     },
-    [],
+    [iniciarPellizco, transform],
+  );
+
+  const onPointerLeave = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      if (event.pointerType !== "touch") onPointerUp(event);
+    },
+    [onPointerUp],
   );
 
   /**
@@ -602,6 +738,11 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
   // La carga inicial se ajusta una vez. Las acciones individuales conservan
   // la ubicación del nodo; el botón global encuadra todo el diagrama.
   useLayoutEffect(() => {
+    if (pantallaCompletaAnterior.current !== pantallaCompleta) {
+      pantallaCompletaAnterior.current = pantallaCompleta;
+      ajusteCompletoPendiente.current = true;
+    }
+
     if (ajusteCompletoPendiente.current) {
       ajusteCompletoPendiente.current = false;
       ajustarAVista();
@@ -640,7 +781,7 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
       ajustarAVista();
       ajusteInicialRealizado.current = true;
     }
-  }, [expandidos, ajustarAVista]);
+  }, [expandidos, pantallaCompleta, ajustarAVista]);
 
   // Sincroniza el estado de pantalla completa con la Fullscreen API (incluye
   // la salida con Escape del navegador).
@@ -966,7 +1107,8 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
-          onPointerLeave={onPointerUp}
+          onPointerCancel={onPointerUp}
+          onPointerLeave={onPointerLeave}
         >
           <div
             ref={canvasRef}
