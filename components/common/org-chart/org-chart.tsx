@@ -237,7 +237,7 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
     [expandidos],
   );
 
-  const alternar = useCallback((id: string) => {
+  const capturarUbicacionNodo = useCallback((id: string) => {
     const card = treeRef.current
       ?.querySelector<HTMLElement>(`[data-nodo="${id}"] [data-org-card]`);
     if (card) {
@@ -250,14 +250,17 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
     } else {
       ubicacionAntesAlternar.current = null;
     }
+  }, []);
 
+  const alternar = useCallback((id: string) => {
+    capturarUbicacionNodo(id);
     setExpandidos((prev) => {
       const siguiente = new Set(prev);
       if (siguiente.has(id)) siguiente.delete(id);
       else siguiente.add(id);
       return siguiente;
     });
-  }, []);
+  }, [capturarUbicacionNodo]);
 
   /**
    * Calcula la transformación que encuadra TODO el mapa dentro del viewport
@@ -394,13 +397,14 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
    * el foco roving a la raíz (único treeitem que sigue visible tras colapsar).
    */
   const alternarTodo = useCallback(() => {
+    capturarUbicacionNodo(raiz.id);
     if (todoExpandido) {
       setExpandidos(new Set<string>([raiz.id]));
       setEnfocado(raiz.id);
     } else {
       setExpandidos(new Set(idsConHijos));
     }
-  }, [todoExpandido, idsConHijos, raiz.id]);
+  }, [todoExpandido, idsConHijos, raiz.id, capturarUbicacionNodo]);
 
   /** Lleva el foco del DOM a la fila (treeitem) del nodo indicado. */
   const enfocarNodo = useCallback((id: string) => {
@@ -589,9 +593,9 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
     return () => document.removeEventListener("keydown", onKey);
   }, [nodoDetalle, cerrarDetalle]);
 
-  // Encaja el diagrama solo al cargar o al entrar/salir de pantalla completa.
-  // Al expandir o colapsar un nodo se conserva su ubicación en pantalla:
-  // ningún ajuste automático vuelve a alejar el mapa completo.
+  // Al expandir o colapsar se conserva la ubicación del nodo que activó la
+  // acción. La carga inicial puede ajustar una sola vez; el cambio de tamaño
+  // o el estado global no vuelven a alejar el diagrama automáticamente.
   useLayoutEffect(() => {
     const posicionAnterior = ubicacionAntesAlternar.current;
 
@@ -621,20 +625,11 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
       return;
     }
 
-    if (!ajusteInicialRealizado.current || pantallaCompleta) {
+    if (!ajusteInicialRealizado.current) {
       ajustarAVista();
       ajusteInicialRealizado.current = true;
     }
-  }, [expandidos, pantallaCompleta, ajustarAVista]);
-
-  // Reajusta al redimensionar la ventana o el contenedor.
-  useEffect(() => {
-    const viewport = viewportRef.current;
-    if (!viewport || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => ajustarAVista());
-    ro.observe(viewport);
-    return () => ro.disconnect();
-  }, [ajustarAVista]);
+  }, [expandidos, ajustarAVista]);
 
   // Sincroniza el estado de pantalla completa con la Fullscreen API (incluye
   // la salida con Escape del navegador).
