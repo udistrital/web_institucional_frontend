@@ -103,8 +103,8 @@ const COLOR_POR_TIPO: Record<TipoNodoOrg, "rojo" | "dorado" | "cian" | "verde"> 
 /** Clase CSS del color de familia de un nodo (toma `color` o lo deriva del tipo). */
 const claseColor = (nodo: NodoOrganigrama): string => nodo.color ?? COLOR_POR_TIPO[nodo.tipo];
 
-/** Límites y paso del zoom del visor. */
-const ZOOM_MIN = 0.3;
+/** Límites y paso del zoom manual del visor; el ajuste puede alejarse más. */
+const ZOOM_MIN = 0.05;
 const ZOOM_MAX = 2.5;
 const ZOOM_STEP = 1.15;
 /** Píxeles de arrastre a partir de los cuales el gesto es pan (no clic). */
@@ -121,6 +121,13 @@ type OrgChartProps = {
 
 /** Transformación del lienzo: desplazamiento (x, y) y escala. */
 type Transform = { x: number; y: number; k: number };
+type TouchPoint = { x: number; y: number };
+type PinchTransform = {
+  distance: number;
+  k: number;
+  originX: number;
+  originY: number;
+};
 
 /** Chevron que rota según el estado de expansión del nodo. */
 function Chevron() {
@@ -211,6 +218,14 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
   const [transform, setTransform] = useState<Transform>({ x: 0, y: 0, k: 1 });
   const [arrastrando, setArrastrando] = useState(false);
   const [pantallaCompleta, setPantallaCompleta] = useState(false);
+  const pantallaCompletaAnterior = useRef(pantallaCompleta);
+  const ajusteInicialRealizado = useRef(false);
+  const ajusteCompletoPendiente = useRef(false);
+  const ubicacionAntesAlternar = useRef<{
+    id: string;
+    cx: number;
+    cy: number;
+  } | null>(null);
   // Estado mutable del gesto de arrastre (no provoca render).
   const gesto = useRef<{
     activo: boolean;
@@ -220,6 +235,8 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
     baseX: number;
     baseY: number;
   }>({ activo: false, movido: false, startX: 0, startY: 0, baseX: 0, baseY: 0 });
+  const puntosTactiles = useRef(new Map<number, TouchPoint>());
+  const pellizco = useRef<PinchTransform | null>(null);
 
   // El botón global está "todo expandido" cuando todos los nodos con hijos lo
   // están. Deriva su etiqueta/aria-expanded de este cálculo (sin estado propio).
@@ -231,20 +248,41 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
     [expandidos],
   );
 
+  const capturarUbicacionNodo = useCallback((id: string) => {
+    const card = treeRef.current
+      ?.querySelector<HTMLElement>(`[data-nodo="${id}"] [data-org-card]`);
+    if (card) {
+      const rect = card.getBoundingClientRect();
+      ubicacionAntesAlternar.current = {
+        id,
+        cx: rect.left + rect.width / 2,
+        cy: rect.top + rect.height / 2,
+      };
+    } else {
+      ubicacionAntesAlternar.current = null;
+    }
+  }, []);
+
   const alternar = useCallback((id: string) => {
+    if (id === "rectoria") {
+      ajusteCompletoPendiente.current = true;
+    } else {
+      capturarUbicacionNodo(id);
+    }
+
     setExpandidos((prev) => {
       const siguiente = new Set(prev);
       if (siguiente.has(id)) siguiente.delete(id);
       else siguiente.add(id);
       return siguiente;
     });
-  }, []);
+  }, [capturarUbicacionNodo]);
 
   /**
    * Calcula la transformación que encuadra TODO el mapa dentro del viewport
    * (zoom-to-fit): escala para que quepa a lo ancho y alto (con margen) y centra
    * el contenido. Se usa al cargar, al pulsar "Ajustar" y tras cambios de tamaño
-   * o de expansión que alteran las dimensiones del mapa.
+   * o de salida/entrada de pantalla completa.
    */
   const ajustarAVista = useCallback(() => {
     const viewport = viewportRef.current;
@@ -261,7 +299,7 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
       (altoVp - FIT_MARGEN * 2) / altoMapa,
       ZOOM_MAX,
     );
-    const k = Math.max(Math.min(escala, ZOOM_MAX), ZOOM_MIN);
+    const k = Math.min(escala, ZOOM_MAX);
     // Centra el mapa escalado dentro del viewport.
     const x = (anchoVp - anchoMapa * k) / 2;
     const y = (altoVp - altoMapa * k) / 2;
@@ -298,6 +336,30 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
     [zoomEn],
   );
 
+  const iniciarPellizco = useCallback((base: Transform) => {
+    const viewport = viewportRef.current;
+    const puntos = Array.from(puntosTactiles.current.values()).slice(0, 2);
+    if (!viewport || puntos.length < 2) {
+      pellizco.current = null;
+      return;
+    }
+
+    const rect = viewport.getBoundingClientRect();
+    const cx = (puntos[0].x + puntos[1].x) / 2 - rect.left;
+    const cy = (puntos[0].y + puntos[1].y) / 2 - rect.top;
+    const distance = Math.max(
+      Math.hypot(puntos[1].x - puntos[0].x, puntos[1].y - puntos[0].y),
+      1,
+    );
+
+    pellizco.current = {
+      distance,
+      k: base.k,
+      originX: (cx - base.x) / base.k,
+      originY: (cy - base.y) / base.k,
+    };
+  }, []);
+
   // Zoom con la rueda del ratón, centrado en el puntero. Se registra como
   // listener NATIVO no-pasivo (en vez de onWheel de React, que es pasivo y no
   // permitiría `preventDefault`), para evitar que la rueda haga scroll de la
@@ -322,6 +384,35 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
     (event: React.PointerEvent<HTMLDivElement>) => {
       // Solo botón principal; ignora si el gesto arranca sobre un control.
       if (event.button !== 0) return;
+
+      if (event.pointerType === "touch") {
+        puntosTactiles.current.set(event.pointerId, {
+          x: event.clientX,
+          y: event.clientY,
+        });
+
+        if (puntosTactiles.current.size >= 2) {
+          gesto.current.activo = false;
+          gesto.current.movido = true;
+          setArrastrando(false);
+          iniciarPellizco(transform);
+          puntosTactiles.current.forEach((_, pointerId) => {
+            event.currentTarget.setPointerCapture(pointerId);
+          });
+        } else {
+          pellizco.current = null;
+          gesto.current = {
+            activo: true,
+            movido: false,
+            startX: event.clientX,
+            startY: event.clientY,
+            baseX: transform.x,
+            baseY: transform.y,
+          };
+        }
+        return;
+      }
+
       gesto.current = {
         activo: true,
         movido: false,
@@ -331,11 +422,43 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
         baseY: transform.y,
       };
     },
-    [transform.x, transform.y],
+    [iniciarPellizco, transform],
   );
 
   const onPointerMove = useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
+      if (event.pointerType === "touch") {
+        if (!puntosTactiles.current.has(event.pointerId)) return;
+        puntosTactiles.current.set(event.pointerId, {
+          x: event.clientX,
+          y: event.clientY,
+        });
+
+        const pinch = pellizco.current;
+        const puntos = Array.from(puntosTactiles.current.values()).slice(0, 2);
+        const viewport = viewportRef.current;
+        if (pinch && puntos.length === 2 && viewport) {
+          const rect = viewport.getBoundingClientRect();
+          const cx = (puntos[0].x + puntos[1].x) / 2 - rect.left;
+          const cy = (puntos[0].y + puntos[1].y) / 2 - rect.top;
+          const distance = Math.max(
+            Math.hypot(puntos[1].x - puntos[0].x, puntos[1].y - puntos[0].y),
+            1,
+          );
+          const k = Math.max(
+            Math.min(pinch.k * (distance / pinch.distance), ZOOM_MAX),
+            Math.min(ZOOM_MIN, pinch.k),
+          );
+          gesto.current.movido = true;
+          setTransform({
+            x: cx - pinch.originX * k,
+            y: cy - pinch.originY * k,
+            k,
+          });
+          return;
+        }
+      }
+
       const g = gesto.current;
       if (!g.activo) return;
       const dx = event.clientX - g.startX;
@@ -355,6 +478,40 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
   const onPointerUp = useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
       const g = gesto.current;
+
+      if (event.pointerType === "touch") {
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+          event.currentTarget.releasePointerCapture(event.pointerId);
+        }
+        puntosTactiles.current.delete(event.pointerId);
+
+        if (puntosTactiles.current.size >= 2) {
+          g.activo = false;
+          g.movido = true;
+          setArrastrando(false);
+          iniciarPellizco(transform);
+          return;
+        }
+
+        if (puntosTactiles.current.size === 1) {
+          const punto = Array.from(puntosTactiles.current.values())[0];
+          pellizco.current = null;
+          g.activo = true;
+          g.movido = true;
+          g.startX = punto.x;
+          g.startY = punto.y;
+          g.baseX = transform.x;
+          g.baseY = transform.y;
+          setArrastrando(false);
+          return;
+        }
+
+        pellizco.current = null;
+        g.activo = false;
+        if (g.movido) setArrastrando(false);
+        return;
+      }
+
       g.activo = false;
       if (g.movido) {
         setArrastrando(false);
@@ -362,7 +519,14 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
       }
       // Si no hubo arrastre, el click de la tarjeta se maneja normalmente.
     },
-    [],
+    [iniciarPellizco, transform],
+  );
+
+  const onPointerLeave = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      if (event.pointerType !== "touch") onPointerUp(event);
+    },
+    [onPointerUp],
   );
 
   /**
@@ -375,6 +539,7 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
    * el foco roving a la raíz (único treeitem que sigue visible tras colapsar).
    */
   const alternarTodo = useCallback(() => {
+    ajusteCompletoPendiente.current = true;
     if (todoExpandido) {
       setExpandidos(new Set<string>([raiz.id]));
       setEnfocado(raiz.id);
@@ -570,22 +735,53 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
     return () => document.removeEventListener("keydown", onKey);
   }, [nodoDetalle, cerrarDetalle]);
 
-  // Zoom-to-fit inicial y recálculo cuando cambia el número de nodos visibles
-  // (expandir/colapsar) o el tamaño del viewport. `useLayoutEffect` evita un
-  // parpadeo con el mapa descolocado antes de encuadrarlo.
+  // La carga inicial se ajusta una vez. Las acciones individuales conservan
+  // la ubicación del nodo; el botón global encuadra todo el diagrama.
   useLayoutEffect(() => {
-    ajustarAVista();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visibles.length, pantallaCompleta]);
+    if (pantallaCompletaAnterior.current !== pantallaCompleta) {
+      pantallaCompletaAnterior.current = pantallaCompleta;
+      ajusteCompletoPendiente.current = true;
+    }
 
-  // Reajusta al redimensionar la ventana o el contenedor.
-  useEffect(() => {
-    const viewport = viewportRef.current;
-    if (!viewport || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => ajustarAVista());
-    ro.observe(viewport);
-    return () => ro.disconnect();
-  }, [ajustarAVista]);
+    if (ajusteCompletoPendiente.current) {
+      ajusteCompletoPendiente.current = false;
+      ajustarAVista();
+      return;
+    }
+
+    const posicionAnterior = ubicacionAntesAlternar.current;
+
+    if (posicionAnterior) {
+      const card = treeRef.current
+        ?.querySelector<HTMLElement>(
+          `[data-nodo="${posicionAnterior.id}"] [data-org-card]`,
+        );
+
+      if (card) {
+        const rect = card.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = posicionAnterior.cx - cx;
+        const dy = posicionAnterior.cy - cy;
+
+        if (dx !== 0 || dy !== 0) {
+          setTransform((prev) => ({
+            ...prev,
+            x: prev.x + dx,
+            y: prev.y + dy,
+          }));
+        }
+      }
+
+      ubicacionAntesAlternar.current = null;
+      return;
+    }
+
+    if (!ajusteInicialRealizado.current) {
+      ajustarAVista();
+      ajusteInicialRealizado.current = true;
+    }
+  }, [expandidos, pantallaCompleta, ajustarAVista]);
 
   // Sincroniza el estado de pantalla completa con la Fullscreen API (incluye
   // la salida con Escape del navegador).
@@ -911,7 +1107,8 @@ export default function OrgChart({ raiz, ariaLabel }: OrgChartProps) {
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
-          onPointerLeave={onPointerUp}
+          onPointerCancel={onPointerUp}
+          onPointerLeave={onPointerLeave}
         >
           <div
             ref={canvasRef}
