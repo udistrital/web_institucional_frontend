@@ -7,7 +7,9 @@ import SectionTabs from "@/components/common/section-tabs/section-tabs";
 import DocumentCard, {
   type DocumentKind,
 } from "@/components/common/document-card/document-card";
+import OrgChart from "@/components/common/org-chart/org-chart";
 import { SectionIcon } from "./icons";
+import { ORGANIGRAMA_GENERAL } from "./organigrama-general.data";
 import {
   SECTIONS,
   ORGANIGRAMAS,
@@ -47,23 +49,16 @@ export default function OrganizacionFuncionalPage() {
           </div>
 
           <div className={styles.organigrama}>
-            {/* Visor embebido del PDF, solo en el primer organigrama (General).
-                La relación de aspecto deja ver la página completa sin recortes. */}
-            {(() => {
-              if (organigrama.id !== "general") return null;
-              const pdf = organigrama.documentos.find((d) => d.tipo === "pdf");
-              if (!pdf) return null;
-              return (
-                <div className={styles.pdfViewer}>
-                  <iframe
-                    className={styles.pdfFrame}
-                    src={`${pdf.url}#view=FitH`}
-                    title={`Vista previa de ${organigrama.titulo}`}
-                    loading="lazy"
-                  />
-                </div>
-              );
-            })()}
+            {/* Organigrama interactivo, solo en el primer organigrama (General).
+                Reemplaza al visor de PDF plano: permite expandir/colapsar
+                dependencias y consultar su detalle. Los demás organigramas se
+                siguen ofreciendo como descargas en "Documentos disponibles". */}
+            {organigrama.id === "general" ? (
+              <OrgChart
+                raiz={ORGANIGRAMA_GENERAL}
+                ariaLabel="Organigrama General de la Universidad Distrital"
+              />
+            ) : null}
 
             {organigrama.descripcion?.map((parrafo, index) => (
               <p className={styles.descripcion} key={index}>
