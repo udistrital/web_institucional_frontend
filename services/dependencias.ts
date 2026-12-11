@@ -140,12 +140,14 @@ async function getDependencias(): Promise<Dependencia[]> {
   let paginas = 0;
 
   while (true) {
-    const pagina = await fetchJson<DependenciasResponse>(paginaUrl);
+    const pagina: DependenciasResponse =
+      await fetchJson<DependenciasResponse>(paginaUrl);
     recursos.push(...(pagina.data ?? []));
     included.push(...(pagina.included ?? []));
 
-    const siguiente = pagina.links?.next;
-    const href =
+    const siguiente: string | { href?: string | null } | null | undefined =
+      pagina.links?.next;
+    const href: string | null =
       typeof siguiente === "string" ? siguiente : siguiente?.href ?? null;
     if (!href) break;
 
