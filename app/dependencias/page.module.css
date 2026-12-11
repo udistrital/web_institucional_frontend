@@ -1,0 +1,494 @@
+.page {
+  background: #f7f7f5;
+  min-height: 70vh;
+}
+
+.content {
+  margin: 0 auto;
+  max-width: 1400px;
+  padding: clamp(2rem, 5vw, 4rem) max(2vw, 1rem) 5rem;
+  width: 100%;
+}
+
+.filters {
+  background: #fff;
+  border: 1px solid #e8e5e2;
+  border-top: 3px solid var(--institutional-red);
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.045);
+  margin-bottom: 2rem;
+  padding: clamp(1rem, 1.8vw, 1.5rem);
+}
+
+.filtersHeading {
+  align-items: center;
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
+.sectionKicker {
+  color: var(--institutional-red);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  margin: 0 0 0.35rem;
+  text-transform: uppercase;
+}
+
+.filtersHeading h1 {
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: clamp(1.25rem, 1.8vw, 1.55rem);
+  line-height: var(--lh-tight);
+  margin: 0;
+}
+
+.clearFilters {
+  background: #fff;
+  border: 1px solid #e4c5ca;
+  border-radius: 8px;
+  color: var(--institutional-red);
+  cursor: pointer;
+  flex: 0 0 auto;
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  min-height: 2.5rem;
+  padding: 0.45rem 0.75rem;
+}
+
+.clearFilters:hover:not(:disabled) {
+  background: #fff0f2;
+  border-color: var(--institutional-red);
+}
+
+.clearFilters:disabled {
+  border-color: #e5e5e5;
+  color: #929292;
+  cursor: not-allowed;
+}
+
+.filtersGrid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(12rem, 0.8fr) minmax(18rem, 1.4fr);
+}
+
+.filterField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.filterLabel {
+  color: #343434;
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+}
+
+.filterField select,
+.filterField input {
+  background: #fff;
+  border: 1px solid #d5d3d0;
+  border-radius: 8px;
+  color: #222;
+  font: inherit;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.75rem;
+  width: 100%;
+}
+
+.filterField select:focus-visible,
+.filterField input:focus-visible {
+  border-color: var(--institutional-red);
+  box-shadow: 0 0 0 3px rgba(228, 3, 46, 0.15);
+  outline: none;
+}
+
+.filterField input::placeholder {
+  color: #777;
+}
+
+.resultsHeading {
+  margin-bottom: 1.25rem;
+}
+
+.resultCount {
+  color: #595959;
+  font-size: var(--fs-sm);
+  margin: 0;
+}
+
+.grid {
+  align-items: stretch;
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: 1fr;
+}
+
+.card {
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.08);
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(20rem, 1fr);
+  min-width: 0;
+}
+
+.mediaColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  grid-column: 2;
+  grid-row: 1;
+  justify-content: center;
+  min-width: 0;
+  padding: 2rem;
+}
+
+.mediaFrame {
+  position: relative;
+}
+
+.mapToggleCompact {
+  align-items: center;
+  background: var(--institutional-red);
+  border: 2px solid transparent;
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  justify-content: center;
+  padding: 0.5rem;
+  position: absolute;
+  right: 0.6rem;
+  top: 0.6rem;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease;
+  z-index: 3;
+}
+
+.mapToggleCompact:hover,
+.mapToggleCompact[aria-expanded="true"] {
+  background: var(--institutional-gold);
+  border-color: var(--institutional-gold);
+  color: #000;
+}
+
+.mapToggleIcon {
+  height: 1.2rem;
+  width: 1.2rem;
+}
+
+.cardImage {
+  aspect-ratio: 3 / 2;
+  background: #252525;
+  overflow: hidden;
+  position: relative;
+}
+
+.mapBlock {
+  inset: 0;
+  position: absolute;
+  z-index: 2;
+}
+
+.map {
+  border: 0;
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+.image {
+  object-fit: cover;
+  transition: transform 350ms ease;
+}
+
+.card:hover .image {
+  transform: scale(1.04);
+}
+
+.imageFallback {
+  align-items: center;
+  background:
+    radial-gradient(circle at 70% 25%, rgba(253, 180, 0, 0.25), transparent 35%),
+    linear-gradient(145deg, #2c2c2c, #151515);
+  color: rgba(255, 255, 255, 0.7);
+  display: flex;
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: 3.5rem;
+  font-weight: 700;
+  height: 100%;
+  justify-content: center;
+  min-height: 13rem;
+}
+
+.cardBody {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  padding: clamp(2rem, 3vw, 3rem);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  min-width: 0;
+}
+
+.tagSede {
+  background: #fff0f2;
+  border: 1px solid #f5cbd2;
+  border-radius: 999px;
+  color: var(--institutional-red);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 0.3rem 0.7rem;
+}
+
+.card h3 {
+  color: var(--institutional-red);
+  font-size: var(--fs-lg);
+  line-height: var(--lh-tight);
+  margin: 0 0 1.25rem;
+}
+
+.dean {
+  border-left: 3px solid var(--institutional-gold);
+  display: flex;
+  flex-direction: column;
+  font-size: var(--fs-sm);
+  gap: 0.2rem;
+  margin: 0 0 1.25rem;
+  padding-left: 0.75rem;
+}
+
+.dean span {
+  color: #666;
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.details {
+  display: grid;
+  gap: 0.9rem;
+  grid-template-columns: 1fr;
+  margin: 0;
+}
+
+.details div {
+  min-width: 0;
+}
+
+.details dt {
+  color: #686868;
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.2rem;
+  text-transform: uppercase;
+}
+
+.details dd {
+  font-size: var(--fs-sm);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.details a {
+  color: #333;
+  text-decoration: underline;
+  text-decoration-color: var(--institutional-gold);
+  text-underline-offset: 3px;
+}
+
+.infoPanel {
+  min-width: 0;
+}
+
+.infoToggle {
+  display: none;
+}
+
+.infoContent {
+  display: block;
+}
+
+.website {
+  align-items: center;
+  color: var(--institutional-red);
+  display: inline-flex;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  gap: 0.45rem;
+  margin-right: auto;
+  padding-top: 1.5rem;
+  text-decoration: none;
+}
+
+.website:hover {
+  color: #000;
+}
+
+.website span {
+  font-size: 1.2rem;
+}
+
+.emptyState {
+  background: #fff;
+  border-left: 4px solid var(--institutional-gold);
+  padding: 2rem;
+}
+
+.emptyState h2 {
+  font-size: var(--fs-xl);
+  margin: 0 0 0.5rem;
+}
+
+.emptyState p {
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .filtersGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1400px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .filtersHeading {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .clearFilters {
+    align-self: flex-start;
+  }
+  .filtersGrid {
+    grid-template-columns: 1fr;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .mediaColumn,
+  .cardBody {
+    display: contents;
+  }
+  .mediaFrame {
+    margin: 1rem auto 0;
+    max-width: 32rem;
+    order: 1;
+    width: 100%;
+  }
+  .cardImage {
+    max-width: 100%;
+    min-height: 14rem;
+  }
+  .tags {
+    margin: 0;
+    order: 2;
+    padding: 1rem clamp(1.25rem, 2.5vw, 2rem) 0;
+  }
+  .card h3 {
+    margin: 0;
+    order: 3;
+    padding: 1rem clamp(1.25rem, 2.5vw, 2rem) 0;
+  }
+  .dean {
+    margin-left: clamp(1.25rem, 2.5vw, 2rem);
+    margin-right: clamp(1.25rem, 2.5vw, 2rem);
+    margin-top: 1.25rem;
+    order: 4;
+  }
+  .website {
+    order: 6;
+    padding: 0.5rem clamp(1.25rem, 2.5vw, 2rem) clamp(1.25rem, 2.5vw, 2rem);
+  }
+  .infoPanel {
+    border-top: 1px solid #e4e4e4;
+    /* En dos columnas se usa el modal; el acordeón queda para celular. */
+    display: none;
+    flex-direction: column-reverse;
+    margin: 1rem clamp(1.25rem, 2.5vw, 2rem) 0.75rem;
+    order: 5;
+    padding-top: 1rem;
+  }
+  .modalInfoTrigger {
+    margin: 1rem clamp(1.25rem, 2.5vw, 2rem) 0.75rem;
+    order: 5;
+  }
+  .infoToggle {
+    align-items: center;
+    color: var(--institutional-red);
+    cursor: pointer;
+    display: flex;
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    gap: 0.75rem;
+    justify-content: space-between;
+    list-style: none;
+  }
+  .infoToggle::-webkit-details-marker {
+    display: none;
+  }
+  .infoToggle::after {
+    content: "+";
+    font-size: 1.35rem;
+    line-height: 1;
+  }
+  .infoPanel[open] .infoToggle::after {
+    content: "-";
+  }
+  .infoToggleOpen {
+    display: inline;
+  }
+  .infoToggleClose {
+    display: none;
+  }
+  .infoPanel[open] .infoToggleOpen {
+    display: none;
+  }
+  .infoPanel[open] .infoToggleClose {
+    display: inline;
+  }
+  .infoContent {
+    padding-bottom: 1rem;
+  }
+}
+
+@media (max-width: 700px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .infoPanel {
+    display: flex;
+    flex-direction: column;
+  }
+  .infoContent {
+    padding-bottom: 0;
+    padding-top: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image {
+    transition: none;
+  }
+}

@@ -79,7 +79,13 @@ export async function getCurriculoCalidadPage(): Promise<CurriculoCalidadPage | 
     "field_hero_imagen,field_sobre_nostros_imagen,field_publicacion_realizada_por",
   );
 
-  const response = await fetchJson<AboutUsResponse>(url);
+  let response: AboutUsResponse;
+  try {
+    response = await fetchJson<AboutUsResponse>(url);
+  } catch (error) {
+    console.error("No se pudo cargar Currículo y calidad desde Drupal:", error);
+    return null;
+  }
 
   const nombreTermino = (id: string | undefined) => {
     if (!id) return null;

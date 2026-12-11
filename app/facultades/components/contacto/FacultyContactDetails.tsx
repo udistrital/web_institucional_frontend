@@ -11,6 +11,8 @@ export default function FacultyContactDetails({
   attributes,
   className,
 }: FacultyContactDetailsProps) {
+  const paginaWeb = attributes.field_pagina_web?.uri?.trim();
+
   return (
     <dl className={className}>
       {attributes.field_direccion && (
@@ -39,6 +41,16 @@ export default function FacultyContactDetails({
         <div>
           <dt>Teléfono</dt>
           <dd dangerouslySetInnerHTML={{ __html: attributes.field_pbx.processed }} />
+        </div>
+      )}
+      {paginaWeb && (
+        <div>
+          <dt>Página web</dt>
+          <dd>
+            <a href={paginaWeb} rel="noopener noreferrer" target="_blank">
+              {paginaWeb}
+            </a>
+          </dd>
         </div>
       )}
     </dl>

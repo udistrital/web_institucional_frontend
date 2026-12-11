@@ -102,48 +102,80 @@
 
 .resultCount {
   color: #555;
-  font-size: var(--fs-xs);
-  margin: 0.7rem 0 0;
+  font-size: var(--fs-sm);
+  margin: 0 0 1.25rem;
 }
 
 .grid {
   display: grid;
   gap: 1.5rem;
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
+/* Cada tarjeta usa dos columnas: información a la izquierda e imagen a la
+   derecha. */
 .card {
   background: #fff;
   box-shadow: 0 5px 18px rgba(0, 0, 0, 0.08);
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   min-width: 0;
 }
 
-.mapColumn,
 .photoColumn {
-  display: flex;
   align-items: center;
-  min-width: 0;
-  padding: 2rem;
-}
-
-.mapColumn {
-  grid-column: 3;
-  grid-row: 1;
-}
-
-.mapToggle {
-  display: none;
-}
-
-.photoColumn {
+  display: flex;
   grid-column: 2;
   grid-row: 1;
-  padding-left: 1rem;
+  min-width: 0;
+  padding: 1.5rem;
+}
+
+/* Envuelve la imagen y da contexto de posición al mapa y al botón-ícono. */
+.mediaFrame {
+  position: relative;
+  width: 100%;
+}
+
+/* Botón-ícono del mapa: en una esquina sobre la imagen, en todos los tamaños. */
+.mapToggleCompact {
+  align-items: center;
+  background: var(--institutional-red);
+  border: 2px solid transparent;
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  justify-content: center;
+  padding: 0.5rem;
+  position: absolute;
+  right: 0.6rem;
+  top: 0.6rem;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+  z-index: 3;
+}
+
+.mapToggleCompact:hover,
+.mapToggleCompact[aria-expanded="true"] {
+  background: var(--institutional-gold);
+  border-color: var(--institutional-gold);
+  color: #000;
+}
+
+.mapToggleIcon {
+  height: 1.2rem;
+  width: 1.2rem;
+}
+
+/* Overlay del mapa sobre la imagen. Cubre su área exacta, por lo que no
+   cambia el alto de la tarjeta. */
+.mapBlock {
+  inset: 0;
+  position: absolute;
+  z-index: 2;
 }
 
 .cardImage {
@@ -182,7 +214,7 @@
   grid-column: 1;
   grid-row: 1;
   min-width: 0;
-  padding: clamp(2rem, 3vw, 3rem);
+  padding: clamp(1.5rem, 2.5vw, 2rem);
 }
 
 .cardBody h3 {
@@ -218,10 +250,9 @@
 }
 
 .map {
-  aspect-ratio: 3 / 2;
   border: 0;
   display: block;
-  min-height: 13rem;
+  height: 100%;
   width: 100%;
 }
 
@@ -263,89 +294,36 @@
   margin-top: 1rem;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1400px) {
+  /* Por debajo de 1400px, una sola tarjeta por fila (dos tarjetas con doble
+     columna interna quedarían demasiado comprimidas). */
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  /* La tarjeta apila: primero la imagen y debajo toda la información. */
   .card {
     grid-template-columns: 1fr;
   }
 
   .cardBody,
-  .mapColumn,
   .photoColumn {
     grid-column: 1;
   }
 
-  .cardBody {
-    grid-row: 1;
-  }
-
-  .mapColumn {
-    grid-row: 3;
-    padding: 0 2rem 1rem;
-  }
-
   .photoColumn {
-    grid-row: 2;
-    padding: 1rem 2rem 2rem;
+    grid-row: 1;
+    padding: 1.5rem 1.5rem 0;
   }
-}
 
-@media (max-width: 720px) {
+  .cardBody {
+    grid-row: 2;
+  }
+
   .sectionHeading h2 {
     font-size: clamp(1rem, 5vw, 2rem);
-  }
-
-  .cardBody {
-    padding: clamp(1.25rem, 2.5vw, 2rem);
-  }
-
-  .mapColumn {
-    align-items: stretch;
-    flex-direction: column;
-    padding: 0 1.25rem 1rem;
-  }
-
-  .mapToggle {
-    align-items: center;
-    background: transparent;
-    border: 0;
-    color: var(--institutional-red);
-    cursor: pointer;
-    display: flex;
-    font-size: var(--fs-sm);
-    font-weight: 700;
-    justify-content: space-between;
-    padding: 0;
-    text-align: left;
-    width: 100%;
-  }
-
-  .mapToggle::after {
-    content: "+";
-    font-size: 1.25rem;
-    line-height: 1;
-    margin-left: 0.75rem;
-  }
-
-  .mapToggle[aria-expanded="true"]::after {
-    content: "−";
-  }
-
-  .mapToggle:focus-visible {
-    border-radius: 2px;
-    outline: 3px solid var(--institutional-gold);
-    outline-offset: 3px;
-  }
-
-  .map {
-    display: none;
-  }
-
-  .map.mapVisible {
-    display: block;
-  }
-
-  .photoColumn {
-    padding: 0 1.25rem 1.25rem;
   }
 
   .searchRow {

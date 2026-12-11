@@ -1,14 +1,9 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
 import styles from "./page.module.css";
 import BreadCrumbs from "@/components/common/bread-crumbs/bread-crumbs";
 import PageHero from "@/components/common/page-hero";
 import { getFaculties } from "@/services/facultades";
-import { slugFiltro } from "@/lib/filtros";
-import { getMapUrl } from "@/lib/maps";
-import { facultades as rutasFacultades } from "@/navegation/global";
-import { FacultyContactDetails } from "./components/contacto";
+import ListaFacultades from "./components/tarjeta/ListaFacultades";
 
 export const metadata: Metadata = {
   title: "Facultades",
@@ -34,15 +29,6 @@ function FacultadesIcon() {
       <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
       <path d="M6 12v5c3 3 9 3 12 0v-5" />
     </svg>
-  );
-}
-
-function getLocalFacultyHref(title: string) {
-  const titleSlug = slugFiltro(title);
-
-  return (
-    rutasFacultades.find((faculty) => slugFiltro(faculty.nombre) === titleSlug)
-      ?.href ?? null
   );
 }
 
@@ -79,83 +65,13 @@ export default async function FacultadesPage() {
         </div>
 
         {faculties.length ? (
-          <div className={styles.grid}>
-            {faculties.map((faculty) => {
-              const { attributes } = faculty;
-              const facultyHref = getLocalFacultyHref(attributes.title);
-              const mapUrl = getMapUrl(attributes.field_direccion);
-              const nombreFacultad = attributes.title || "la facultad";
-
-              return (
-                <article className={styles.card} key={faculty.id}>
-                  <div className={styles.mediaColumn}>
-                    <div className={styles.cardImage}>
-                      {faculty.imageUrl ? (
-                        <Image
-                          src={faculty.imageUrl}
-                          alt={faculty.imageAlt}
-                          fill
-                          sizes="(max-width: 720px) 100vw, 40vw"
-                          className={styles.image}
-                        />
-                      ) : (
-                        <span className={styles.imageFallback} aria-hidden="true">UD</span>
-                      )}
-                    </div>
-
-                    {/* Mapa plegable: en todas las resoluciones se abre con el
-                        botón "Cómo llegar" para no ocupar espacio por defecto. */}
-                    {mapUrl && (
-                      <details className={styles.mapPanel}>
-                        <summary className={styles.mapToggle}>
-                          <span>Cómo llegar</span>
-                        </summary>
-                        <div className={styles.mapBlock}>
-                          <iframe
-                            className={styles.map}
-                            src={mapUrl}
-                            title={`Mapa de ubicación de ${nombreFacultad}`}
-                            loading="lazy"
-                            referrerPolicy="no-referrer-when-downgrade"
-                          />
-                        </div>
-                      </details>
-                    )}
-                  </div>
-
-                  <div className={styles.cardBody}>
-                    <h3>{attributes.title || "Facultad"}</h3>
-                    {attributes.field_nombre_decano && (
-                      <p className={styles.dean}>
-                        <span>Decanatura</span>
-                        {attributes.field_nombre_decano}
-                      </p>
-                    )}
-
-                    <div className={styles.desktopInfo}>
-                      <FacultyContactDetails
-                        attributes={attributes}
-                        className={styles.details}
-                      />
-                    </div>
-
-                    <details className={styles.infoPanel}>
-                      <summary>Ver información de contacto</summary>
-                      <div className={styles.infoContent}>
-                        <FacultyContactDetails attributes={attributes} />
-                      </div>
-                    </details>
-
-                    {facultyHref && (
-                      <Link className={styles.website} href={facultyHref}>
-                        Ir a la página de la facultad <span aria-hidden="true">↗</span>
-                      </Link>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+          <ListaFacultades
+            facultades={faculties.map((faculty) => ({
+              faculty,
+              facultyHref:
+                faculty.href === "/facultades" ? null : faculty.href,
+            }))}
+          />
         ) : (
           <div className={styles.emptyState}>
             <h2>Información no disponible</h2>
