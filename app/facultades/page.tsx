@@ -3,8 +3,6 @@ import styles from "./page.module.css";
 import BreadCrumbs from "@/components/common/bread-crumbs/bread-crumbs";
 import PageHero from "@/components/common/page-hero";
 import { getFaculties } from "@/services/facultades";
-import { slugFiltro } from "@/lib/filtros";
-import { facultades as rutasFacultades } from "@/navegation/global";
 import ListaFacultades from "./components/tarjeta/ListaFacultades";
 
 export const metadata: Metadata = {
@@ -31,15 +29,6 @@ function FacultadesIcon() {
       <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
       <path d="M6 12v5c3 3 9 3 12 0v-5" />
     </svg>
-  );
-}
-
-function getLocalFacultyHref(title: string) {
-  const titleSlug = slugFiltro(title);
-
-  return (
-    rutasFacultades.find((faculty) => slugFiltro(faculty.nombre) === titleSlug)
-      ?.href ?? null
   );
 }
 
@@ -79,7 +68,8 @@ export default async function FacultadesPage() {
           <ListaFacultades
             facultades={faculties.map((faculty) => ({
               faculty,
-              facultyHref: getLocalFacultyHref(faculty.attributes.title),
+              facultyHref:
+                faculty.href === "/facultades" ? null : faculty.href,
             }))}
           />
         ) : (

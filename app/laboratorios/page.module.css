@@ -209,7 +209,7 @@
 
 /* ---- Tarjetas (estandarizadas con Facultades) ---- */
 .grid {
-  align-items: start;
+  align-items: stretch;
   display: grid;
   gap: 1.5rem;
   grid-template-columns: 1fr;
@@ -565,11 +565,16 @@
      todo el ancho de la card; el mismo botón abre y cierra. */
   .infoPanel {
     border-top: 1px solid #e4e4e4;
-    display: flex;
+    /* En dos columnas se usa el modal; el acordeón queda para celular. */
+    display: none;
     flex-direction: column-reverse;
     margin: 1rem clamp(1.25rem, 2.5vw, 2rem) 0.75rem;
     order: 5;
     padding-top: 1rem;
+  }
+  .modalInfoTrigger {
+    margin: 1rem clamp(1.25rem, 2.5vw, 2rem) 0.75rem;
+    order: 5;
   }
   .infoToggle {
     align-items: center;
@@ -619,6 +624,7 @@
   }
   /* En celular, como estaba: la info se despliega DEBAJO del botón. */
   .infoPanel {
+    display: flex;
     flex-direction: column;
   }
   .infoContent {

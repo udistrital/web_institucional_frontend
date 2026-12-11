@@ -6,6 +6,7 @@ import Link from "next/link";
 import type { Faculty } from "@/services/facultades";
 import { getMapUrl } from "@/lib/maps";
 import { FacultyContactDetails } from "../contacto";
+import ContactInfoModal from "@/components/common/contact-info-modal/ContactInfoModal";
 import styles from "../../page.module.css";
 
 type TarjetaFacultadProps = {
@@ -123,9 +124,22 @@ export default function TarjetaFacultad({
             Ver información de contacto
           </summary>
           <div className={styles.infoContent}>
-            <FacultyContactDetails attributes={attributes} />
+            <FacultyContactDetails
+              attributes={attributes}
+              className={styles.details}
+            />
           </div>
         </details>
+
+        <ContactInfoModal
+          title={`Información de contacto: ${nombreFacultad}`}
+          triggerLabel="Ver información de contacto"
+        >
+          <FacultyContactDetails
+            attributes={attributes}
+            className={styles.details}
+          />
+        </ContactInfoModal>
 
         {facultyHref && (
           <Link className={styles.website} href={facultyHref}>

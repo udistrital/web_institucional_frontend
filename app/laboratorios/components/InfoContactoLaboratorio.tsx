@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Laboratorio } from "@/services/laboratorios";
+import ContactInfoModal from "@/components/common/contact-info-modal/ContactInfoModal";
 import styles from "../page.module.css";
 
 type InfoContactoLaboratorioProps = {
@@ -44,50 +45,61 @@ export default function InfoContactoLaboratorio({
   // En escritorio siempre abierto; en apilado, sólo si es el panel activo.
   const estaAbierto = !esApilado || abierto;
 
+  const renderDetalles = () => (
+    <dl className={styles.details}>
+      {laboratorio.direccion && (
+        <div>
+          <dt>Dirección</dt>
+          <dd>{laboratorio.direccion}</dd>
+        </div>
+      )}
+      {laboratorio.correo && (
+        <div>
+          <dt>Correo electrónico</dt>
+          <dd>
+            <a href={`mailto:${laboratorio.correo}`}>{laboratorio.correo}</a>
+          </dd>
+        </div>
+      )}
+      {laboratorio.telefono && (
+        <div>
+          <dt>Teléfono / PBX</dt>
+          <dd dangerouslySetInnerHTML={{ __html: laboratorio.telefono }} />
+        </div>
+      )}
+      {laboratorio.horario && (
+        <div>
+          <dt>Horario de atención</dt>
+          <dd>{laboratorio.horario}</dd>
+        </div>
+      )}
+    </dl>
+  );
+
   return (
-    <details className={styles.infoPanel} open={estaAbierto}>
-      <summary
-        className={styles.infoToggle}
-        onClick={(event) => {
-          // En apilado el acordeón controla el estado; se evita el toggle
-          // nativo para no desincronizarlo. En escritorio no hay botón visible.
-          event.preventDefault();
-          onToggle();
-        }}
+    <>
+      <details className={styles.infoPanel} open={estaAbierto}>
+        <summary
+          className={styles.infoToggle}
+          onClick={(event) => {
+            // En apilado el acordeón controla el estado; se evita el toggle
+            // nativo para no desincronizarlo. En escritorio no hay botón visible.
+            event.preventDefault();
+            onToggle();
+          }}
+        >
+          <span className={styles.infoToggleOpen}>Ver más información</span>
+          <span className={styles.infoToggleClose}>Ver menos</span>
+        </summary>
+        <div className={styles.infoContent}>{renderDetalles()}</div>
+      </details>
+      <ContactInfoModal
+        title={`Información de contacto: ${laboratorio.nombre}`}
+        triggerLabel="Ver más información"
+        triggerClassName={styles.modalInfoTrigger}
       >
-        <span className={styles.infoToggleOpen}>Ver más información</span>
-        <span className={styles.infoToggleClose}>Ver menos</span>
-      </summary>
-      <div className={styles.infoContent}>
-        <dl className={styles.details}>
-          {laboratorio.direccion && (
-            <div>
-              <dt>Dirección</dt>
-              <dd>{laboratorio.direccion}</dd>
-            </div>
-          )}
-          {laboratorio.correo && (
-            <div>
-              <dt>Correo electrónico</dt>
-              <dd>
-                <a href={`mailto:${laboratorio.correo}`}>{laboratorio.correo}</a>
-              </dd>
-            </div>
-          )}
-          {laboratorio.telefono && (
-            <div>
-              <dt>Teléfono / PBX</dt>
-              <dd dangerouslySetInnerHTML={{ __html: laboratorio.telefono }} />
-            </div>
-          )}
-          {laboratorio.horario && (
-            <div>
-              <dt>Horario de atención</dt>
-              <dd>{laboratorio.horario}</dd>
-            </div>
-          )}
-        </dl>
-      </div>
-    </details>
+        {renderDetalles()}
+      </ContactInfoModal>
+    </>
   );
 }

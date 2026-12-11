@@ -53,6 +53,9 @@ type IncludedFile = {
 type DependenciasResponse = {
   data?: DependenciaResource[];
   included?: IncludedFile[];
+  links?: {
+    next?: string | { href?: string | null } | null;
+  };
 };
 
 const SEDE_POR_DEFECTO = "Otras sedes";
@@ -128,13 +131,37 @@ async function getDependencias(): Promise<Dependencia[]> {
   apiUrl.searchParams.set("filter[status]", "1");
   apiUrl.searchParams.set("include", "field_imagen");
   apiUrl.searchParams.set("sort", "title");
-  apiUrl.searchParams.set("page[limit]", "100");
+  // Drupal limita cada página a 50 registros; se recorren los enlaces `next`.
+  apiUrl.searchParams.set("page[limit]", "50");
 
-  const json = await fetchJson<DependenciasResponse>(apiUrl);
-  const included = json.included ?? [];
+  const recursos: DependenciaResource[] = [];
+  const included: IncludedFile[] = [];
+  let paginaUrl: URL | string = apiUrl;
+  let paginas = 0;
+
+  while (true) {
+    const pagina = await fetchJson<DependenciasResponse>(paginaUrl);
+    recursos.push(...(pagina.data ?? []));
+    included.push(...(pagina.included ?? []));
+
+    const siguiente = pagina.links?.next;
+    const href =
+      typeof siguiente === "string" ? siguiente : siguiente?.href ?? null;
+    if (!href) break;
+
+    paginas += 1;
+    if (paginas > 100) {
+      throw new Error(
+        "Se superó el límite de páginas al consultar las dependencias.",
+      );
+    }
+
+    paginaUrl = new URL(href, paginaUrl).toString();
+  }
+
   const imageBaseUrl = getPublicBaseUrl();
 
-  return (json.data ?? []).map((resource, index) =>
+  return recursos.map((resource, index) =>
     mapDependencia(resource, included, imageBaseUrl, index),
   );
 }

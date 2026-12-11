@@ -121,9 +121,8 @@
   .cardImage { max-width: 100%; min-height: 14rem; }
   .details { grid-template-columns: 1fr; }
   .desktopInfo { display: none; }
-  /* Al abrir, el detalle se muestra ARRIBA del botón (column-reverse), a todo
-     el ancho de la card; el mismo botón abre y cierra. */
-  .infoPanel { border-top: 1px solid #e4e4e4; display: flex; flex-direction: column-reverse; padding-top: 1rem; }
+  /* En dos columnas se usa el modal; el acordeón queda para celular. */
+  .infoPanel { border-top: 1px solid #e4e4e4; display: none; flex-direction: column-reverse; padding-top: 1rem; }
   .infoPanel summary { align-items: center; cursor: pointer; display: flex; justify-content: space-between; }
   .infoContent { padding-bottom: 1rem; }
 }
@@ -132,7 +131,7 @@
   /* En pantallas angostas, una sola tarjeta por fila. */
   .grid { grid-template-columns: 1fr; }
   /* En celular, como estaba: la info se despliega DEBAJO del botón. */
-  .infoPanel { flex-direction: column; }
+  .infoPanel { display: flex; flex-direction: column; }
   .infoContent {
     padding-bottom: 0;
     padding-top: 1.25rem;
