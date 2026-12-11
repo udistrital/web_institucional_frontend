@@ -17,6 +17,8 @@ function resolveIconKey(href: string = "", label: string = ""): string {
 
   // --- SECCIONES DE CAMPUS ---
   if (cleanHref.includes("/campus/sedes") || cleanLabel.includes("sedes")) return "sedes"
+  if (cleanHref.includes("/laboratorios") || cleanLabel.includes("laboratorios")) return "laboratorios"
+  if (cleanHref.includes("/dependencias") || cleanLabel.includes("dependencias")) return "dependencias"
   if (cleanHref.includes("/campus/bibliotecas") || cleanLabel.includes("biblioteca")) return "bibliotecas"
   if (cleanHref.includes("/campus/museos") || cleanLabel.includes("museo")) return "museos"
   if (cleanHref.includes("/campus/bienestar") || cleanLabel.includes("bienestar")) return "bienestar"
@@ -71,6 +73,25 @@ export default function MenuIcon({
           <rect width="16" height="20" x="4" y="2" rx="2" ry="2" />
           <path d="M9 22v-4h6v4" />
           <path d="M8 6h.01M16 6h.01M8 10h.01M16 10h.01M8 14h.01M16 14h.01" />
+        </svg>
+      )
+
+    case "laboratorios":
+      return (
+        <svg {...commonProps}>
+          <path d="M9 3h6" />
+          <path d="M10 3v7.5L4.5 19a2 2 0 0 0 1.7 3h11.6a2 2 0 0 0 1.7-3L14 10.5V3" />
+          <path d="M8 16h8" />
+        </svg>
+      )
+
+    case "dependencias":
+      return (
+        <svg {...commonProps}>
+          <path d="M3 21h18" />
+          <path d="M5 21V7l8-4v18" />
+          <path d="M19 21V11l-6-4" />
+          <path d="M9 9v.01M9 12v.01M9 15v.01M9 18v.01" />
         </svg>
       )
 

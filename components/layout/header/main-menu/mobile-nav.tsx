@@ -11,6 +11,7 @@ import {
   ofertaAcademicaNavigation,
 } from "./shared/navigation";
 import { SearchIcon } from "./shared/icons";
+import MenuIcon from "./shared/menu-icon";
 import styles from "./main-menu.module.css";
 
 // Items del menú mobile (capa 1)
@@ -228,6 +229,13 @@ export default function MobileNav({ onOpenSearch }: MobileNavProps) {
                               onClick={closeMobileMenu}
                               className={styles.mobileItemLink}
                             >
+                              {["/sedes", "/laboratorios", "/dependencias"].includes(item.href) && (
+                                <MenuIcon
+                                  href={item.href}
+                                  label={item.label}
+                                  className="h-5 w-5 shrink-0"
+                                />
+                              )}
                               {item.label}
                             </Link>
                           )}

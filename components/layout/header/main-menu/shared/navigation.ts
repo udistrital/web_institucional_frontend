@@ -1,6 +1,7 @@
 export type NavigationItem = {
   label: string
   href: string
+  columnGroup?: string
   children?: NavigationItem[]
 }
 
@@ -8,21 +9,9 @@ export const campusNavigation: NavigationItem = {
   label: "Campus",
   href: "/campus",
   children: [
-    {
-      label: "Sedes",
-      href: "/campus/sedes",
-      children: [
-        { label: "Aduanilla de Paiba", href: "/campus/sedes/aduanilla-de-paiba" },
-        { label: "Sede de Ingeniería", href: "/campus/sedes/ingenieria" },
-        { label: "Macarena A", href: "/campus/sedes/macarena-a" },
-        { label: "Macarena B", href: "/campus/sedes/macarena-b" },
-        { label: "Ciudadela Universitaria Porvenir", href: "/campus/sedes/ciudadela-porvenir" },
-        { label: "Sede Tecnológica", href: "/campus/sedes/tecnologica" },
-        { label: "Sede Vivero", href: "/campus/sedes/vivero" },
-        { label: "Sede Artes La Capuchina", href: "/campus/sedes/artes-capuchina" },
-        { label: "ILUD", href: "/campus/sedes/ilud" },
-      ],
-    },
+    { label: "Sedes", href: "/sedes", columnGroup: "campus-directories" },
+    { label: "Laboratorios", href: "/laboratorios", columnGroup: "campus-directories" },
+    { label: "Dependencias", href: "/dependencias", columnGroup: "campus-directories" },
     {
       label: "Facultades",
       href: "/facultades",
