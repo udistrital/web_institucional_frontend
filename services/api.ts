@@ -35,6 +35,42 @@ export function resolveUrl(path: string | undefined, baseUrl: string): string | 
   }
 }
 
+function getJsonApiErrorDetail(body: string): string | null {
+  let payload: unknown;
+
+  try {
+    payload = JSON.parse(body);
+  } catch (error) {
+    if (error instanceof SyntaxError) return null;
+    throw error;
+  }
+
+  if (
+    typeof payload !== "object" ||
+    payload === null ||
+    !("errors" in payload) ||
+    !Array.isArray(payload.errors)
+  ) {
+    return null;
+  }
+
+  const details = payload.errors.flatMap((item: unknown) => {
+    if (
+      typeof item === "object" &&
+      item !== null &&
+      "detail" in item &&
+      typeof item.detail === "string"
+    ) {
+      return [item.detail];
+    }
+
+    return [];
+  });
+  const detail = details.join("; ").replace(/\s+/g, " ").trim();
+
+  return detail ? detail.slice(0, 500) : null;
+}
+
 /**
  * Reescribe los `src`/`href` relativos (p. ej. "/sites/default/files/...") de
  * un HTML con formato de Drupal a URLs absolutas contra el host público de
@@ -59,7 +95,16 @@ export function absolutizarHtml(html: string, baseUrl: string = getPublicBaseUrl
 export async function fetchJson<T>(url: URL | string, options?: RequestInit): Promise<T> {
   const response = await fetch(url.toString(), options ?? getFetchOptions());
   if (!response.ok) {
-    throw new Error(`Drupal respondió con HTTP ${response.status}.`);
+    const body = await response.text();
+    const detail = getJsonApiErrorDetail(body);
+    const contentType = response.headers.get("content-type");
+    const responseType = contentType ? ` (${contentType})` : "";
+    const errorDetail = detail ? `: ${detail}` : ".";
+    const endpointOrigin = new URL(response.url).origin;
+
+    throw new Error(
+      `El endpoint de ${endpointOrigin} respondió con HTTP ${response.status}${responseType}${errorDetail}`,
+    );
   }
 
   return (await response.json()) as T;
