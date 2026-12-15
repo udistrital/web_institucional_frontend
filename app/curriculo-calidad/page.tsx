@@ -22,8 +22,10 @@ import EquipoTabs from "./components/equipo-tabs/equipo-tabs";
 import EstadisticasDashboard from "./components/estadisticas-dashboard/estadisticas-dashboard";
 import ComunicadosLista from "./components/comunicados-lista/comunicados-lista";
 import ProgramasRegistro from "./components/programas-registro/programas-registro";
+import RequerimientosTabs from "./components/requerimientos-tabs/requerimientos-tabs";
 import { cargarOfertaAcademica } from "@/services/oferta-academica";
 import { getRegistroCalificadoContent } from "@/services/registro-calificado";
+import { getTramitesRegistroCalificado } from "@/services/tramites-registro-calificado";
 import { getEquipoCyc } from "@/services/equipo-cyc";
 import { getEstadisticasSemestre } from "@/services/estadisticas-semestre";
 import { getCirculares } from "@/services/circulares";
@@ -73,6 +75,7 @@ export default async function CurriculoCalidadPage() {
   const circularesPromise = getCirculares();
   const ofertaPromise = cargarOfertaAcademica();
   const registroCalificadoContentPromise = getRegistroCalificadoContent();
+  const tramitesRegistroCalificadoPromise = getTramitesRegistroCalificado();
 
   try {
     page = await getCurriculoCalidadPage();
@@ -102,6 +105,7 @@ export default async function CurriculoCalidadPage() {
   const circulares = await circularesPromise;
   const oferta = await ofertaPromise;
   const registroCalificadoContent = await registroCalificadoContentPromise;
+  const tramitesRegistroCalificado = await tramitesRegistroCalificadoPromise;
 
   /* ---- Panel "Inicio" (lo que ya estaba) ---- */
   const inicioPanel: ReactNode = (
@@ -251,6 +255,8 @@ export default async function CurriculoCalidadPage() {
                   programas={oferta.programas}
                   noDisponible={oferta.noDisponible}
                 />
+              ) : seccion.id === "requerimientos" && tramitesRegistroCalificado.length > 0 ? (
+                <RequerimientosTabs requerimientos={tramitesRegistroCalificado} />
               ) : seccion.id === "que-es" && registroCalificadoContent?.tipo === "separado" ? (
                 <>
                   <div
