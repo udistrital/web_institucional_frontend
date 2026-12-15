@@ -116,6 +116,10 @@
   line-height: 1.6;
 }
 
+:global(#que-es) > .richText {
+  background: #fff;
+}
+
 .richText :global(p) {
   margin: 0 0 1rem;
 }
@@ -166,7 +170,7 @@
 }
 
 .registroNote {
-  background: #fff9e8;
+  background: #fff;
   border-left: 4px solid var(--institutional-gold);
   color: #4a3c13;
   font-size: var(--fs-sm);
