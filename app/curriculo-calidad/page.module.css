@@ -118,6 +118,9 @@
 
 :global(#que-es) > .richText {
   background: #fff;
+  line-height: 1.7;
+  max-width: 70rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
 }
 
 .richText :global(p) {
