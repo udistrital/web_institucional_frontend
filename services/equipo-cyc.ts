@@ -6,16 +6,13 @@ import { slugFiltro } from "@/lib/filtros";
 /**
  * Equipo de trabajo del Subsistema de Currículo y Calidad.
  *
- * Cada integrante es un contenido `integrantes` de Drupal cuyo campo
- * `field_area` apunta al término "Currículo y Calidad". Se filtra por el slug
- * del nombre del término, así que no importan acentos ni mayúsculas.
- *
- * Los integrantes se agrupan por `field_rol` (vocabulario `parte_de`):
- * "Funcionarios dependencia" o "Integrantes del comité".
+ * Drupal publica estos perfiles como `integrantes_ud`. El área real es el
+ * término `area` con UUID fijo, y los integrantes se agrupan por `field_rol`
+ * (vocabulario `parte_de`).
  */
-const TIPO_CONTENIDO = "integrantes";
-const AREA_SLUG = "curriculo-y-calidad";
-const CAMPO_FOTO = "field_foto";
+const TIPO_CONTENIDO = "integrantes_ud";
+const AREA_ID = "2c3e1cec-f0cc-46d7-a36a-7dd3bc7e276d";
+const CAMPO_FOTO = "field_foto_perfil";
 
 export type RolEquipo = "funcionarios" | "comite";
 
@@ -35,7 +32,8 @@ type IntegranteResource = {
   id: string;
   attributes?: {
     title?: string;
-    field_puesto?: string | null;
+    field_cargo?: string | null;
+    field_correo?: string | null;
   };
   relationships?: {
     field_area?: { data?: Reference | null };
@@ -71,7 +69,8 @@ function normalizarRol(valor: string | null | undefined): RolEquipo | null {
 export async function getEquipoCyc(): Promise<IntegranteEquipo[]> {
   const url = new URL(`/jsonapi/node/${TIPO_CONTENIDO}`, getServerBaseUrl());
   url.searchParams.set("filter[status]", "1");
-  url.searchParams.set("include", `field_area,field_rol,${CAMPO_FOTO}`);
+  url.searchParams.set("filter[field_area.id]", AREA_ID);
+  url.searchParams.set("include", `field_rol,${CAMPO_FOTO}`);
   url.searchParams.set("sort", "title");
 
   try {
@@ -87,11 +86,7 @@ export async function getEquipoCyc(): Promise<IntegranteEquipo[]> {
       return term?.attributes?.name ?? null;
     };
 
-    const esDelArea = (resource: IntegranteResource) =>
-      slugFiltro(nombreTermino(resource.relationships?.field_area?.data?.id)) ===
-      AREA_SLUG;
-
-    return (response.data ?? []).filter(esDelArea).map((integrante) => {
+    return (response.data ?? []).map((integrante) => {
       const imageReference = integrante.relationships?.[CAMPO_FOTO]?.data;
       const imageFile = included.find(
         (item) => item.type === "file--file" && item.id === imageReference?.id,
@@ -101,9 +96,8 @@ export async function getEquipoCyc(): Promise<IntegranteEquipo[]> {
       return {
         id: integrante.id,
         nombre,
-        cargo: integrante.attributes?.field_puesto?.trim() || null,
-        // El tipo `integrantes` no tiene campo de correo.
-        correo: null,
+        cargo: integrante.attributes?.field_cargo?.trim() || null,
+        correo: integrante.attributes?.field_correo?.trim() || null,
         imageUrl: resolveUrl(imageFile?.attributes?.uri?.url, imageBaseUrl),
         imageAlt: imageReference?.meta?.alt || `Foto de ${nombre}`,
         rol: normalizarRol(nombreTermino(integrante.relationships?.field_rol?.data?.id)),

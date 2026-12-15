@@ -57,6 +57,26 @@ export const COMITE_INTRO: string[] = [
 /* 3. Registro calificado                                              */
 /* ------------------------------------------------------------------ */
 
+export type RegistroSeccion = {
+  id:
+    | "programas-registro"
+    | "que-es"
+    | "requerimientos"
+    | "procesos-procedimientos"
+    | "documentos-guia"
+    | "normatividad";
+  label: string;
+};
+
+export const REGISTRO_SECCIONES: RegistroSeccion[] = [
+  { id: "programas-registro", label: "Programas con registro calificado" },
+  { id: "que-es", label: "¿Qué es el registro calificado?" },
+  { id: "requerimientos", label: "Requerimientos para el trámite del registro calificado" },
+  { id: "procesos-procedimientos", label: "Procesos y procedimientos" },
+  { id: "documentos-guia", label: "Documentos guía" },
+  { id: "normatividad", label: "Normatividad" },
+];
+
 export const REGISTRO_CALIFICADO_INTRO: string[] = [
   "TODO(content): texto introductorio sobre el registro calificado de programas.",
 ];

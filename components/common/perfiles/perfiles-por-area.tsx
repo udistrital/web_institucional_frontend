@@ -6,7 +6,7 @@ type PerfilesPorAreaProps = Omit<PerfilesProps, "perfiles" | "id"> & {
   /**
    * Página o sección donde se usa el componente, por ejemplo
    * `"curriculo-calidad"`. Debe coincidir con un término del vocabulario
-   * `cyc_perfiles` de Drupal (se compara por slug, sin acentos).
+   * `area` de Drupal (se compara por slug, sin acentos).
    */
   area: string;
 };

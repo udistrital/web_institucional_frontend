@@ -47,6 +47,25 @@ type AboutUsResponse = {
   included?: FileResource[];
 };
 
+/**
+ * Algunos formatos de texto de Drupal devuelven el HTML introducido por el
+ * usuario escapado (`&lt;p&gt;...`). Como estos campos se renderizan como HTML
+ * en la página, solo desescapamos cuando detectamos una etiqueta escapada.
+ * El resto de entidades (`&amp;`, por ejemplo) se conserva para no alterar
+ * contenido normal.
+ */
+function htmlParaRenderizar(html: string): string {
+  if (!/&lt;\/?[a-z][^&]*?&gt;/i.test(html)) {
+    return html;
+  }
+
+  return html
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&#x27;/gi, "'");
+}
+
 export type CurriculoCalidadPage = {
   title: string;
   heroImageUrl: string | null;
@@ -112,10 +131,10 @@ export async function getCurriculoCalidadPage(): Promise<CurriculoCalidadPage | 
     title: attributes.title || "Currículo y calidad",
     heroImageUrl: getFileUrl(response, heroReference),
     heroImageAlt: heroReference?.meta?.alt || "Universidad Distrital",
-    aboutHtml: absolutizarHtml(aboutText),
+    aboutHtml: absolutizarHtml(htmlParaRenderizar(aboutText)),
     aboutImageUrl: getFileUrl(response, aboutReference),
     aboutImageAlt: aboutReference?.meta?.alt || "Currículo y calidad",
-    contactHtml: absolutizarHtml(contactText),
+    contactHtml: absolutizarHtml(htmlParaRenderizar(contactText)),
     address: ADDRESS,
   };
 }

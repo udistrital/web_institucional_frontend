@@ -6,6 +6,7 @@ export type Integrante = {
   id: string;
   nombre: string;
   puesto: string | null;
+  correo: string | null;
   descripcion: string | null;
   imageUrl: string | null;
   imageAlt: string;
@@ -16,6 +17,7 @@ type IntegranteResource = {
   attributes?: {
     title?: string;
     field_puesto?: string | null;
+    field_correo?: string | null;
     field_descripcion_integrante?: string | null;
   };
   relationships?: {
@@ -58,6 +60,7 @@ export async function getIntegrantes(): Promise<Integrante[]> {
         id: integrante.id,
         nombre,
         puesto: integrante.attributes?.field_puesto ?? null,
+        correo: integrante.attributes?.field_correo ?? null,
         descripcion: integrante.attributes?.field_descripcion_integrante ?? null,
         imageUrl: resolveUrl(imageFile?.attributes?.uri?.url, imageBaseUrl),
         imageAlt: imageReference?.meta?.alt || `Foto de ${nombre}`,

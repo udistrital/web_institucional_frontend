@@ -21,6 +21,9 @@ import InformesDeGestionBar from "./components/informes-de-gestion-bar/informes-
 import EquipoTabs from "./components/equipo-tabs/equipo-tabs";
 import EstadisticasDashboard from "./components/estadisticas-dashboard/estadisticas-dashboard";
 import ComunicadosLista from "./components/comunicados-lista/comunicados-lista";
+import ProgramasRegistro from "./components/programas-registro/programas-registro";
+import { cargarOfertaAcademica } from "@/services/oferta-academica";
+import { getRegistroCalificadoContent } from "@/services/registro-calificado";
 import { getEquipoCyc } from "@/services/equipo-cyc";
 import { getEstadisticasSemestre } from "@/services/estadisticas-semestre";
 import { getCirculares } from "@/services/circulares";
@@ -28,8 +31,8 @@ import {
   SECTIONS,
   COMITE_SECCIONES,
   COMITE_INTRO,
+  REGISTRO_SECCIONES,
   REGISTRO_CALIFICADO_INTRO,
-  REGISTRO_CALIFICADO_PUNTOS,
   ACREDITACION_INTRO,
   ACREDITACION_PUNTOS,
   GESTION_CURRICULAR_INTRO,
@@ -68,6 +71,8 @@ export default async function CurriculoCalidadPage() {
   const equipoCycPromise = getEquipoCyc();
   const estadisticasPromise = getEstadisticasSemestre();
   const circularesPromise = getCirculares();
+  const ofertaPromise = cargarOfertaAcademica();
+  const registroCalificadoContentPromise = getRegistroCalificadoContent();
 
   try {
     page = await getCurriculoCalidadPage();
@@ -95,6 +100,8 @@ export default async function CurriculoCalidadPage() {
   const equipoCyc = await equipoCycPromise;
   const estadisticas = await estadisticasPromise;
   const circulares = await circularesPromise;
+  const oferta = await ofertaPromise;
+  const registroCalificadoContent = await registroCalificadoContentPromise;
 
   /* ---- Panel "Inicio" (lo que ya estaba) ---- */
   const inicioPanel: ReactNode = (
@@ -232,17 +239,71 @@ export default async function CurriculoCalidadPage() {
         </div>
       </div>
 
-      <div className={styles.proseCard}>
-        {REGISTRO_CALIFICADO_INTRO.map((parrafo, index) => (
-          <p key={index}>{parrafo}</p>
-        ))}
-      </div>
-
-      <ul className={styles.pointsList}>
-        {REGISTRO_CALIFICADO_PUNTOS.map((punto, index) => (
-          <li key={index}>{punto}</li>
-        ))}
-      </ul>
+      <AnchorNav
+        items={REGISTRO_SECCIONES}
+        panels={Object.fromEntries(
+          REGISTRO_SECCIONES.map((seccion) => [
+            seccion.id,
+            <section id={seccion.id} className={styles.subSection} key={seccion.id}>
+              <h3 className={styles.subSectionTitle}>{seccion.label}</h3>
+              {seccion.id === "programas-registro" ? (
+                <ProgramasRegistro
+                  programas={oferta.programas}
+                  noDisponible={oferta.noDisponible}
+                />
+              ) : seccion.id === "que-es" && registroCalificadoContent?.tipo === "separado" ? (
+                <>
+                  <div
+                    className={styles.richText}
+                    dangerouslySetInnerHTML={{
+                      __html: registroCalificadoContent.introduccionHtml,
+                    }}
+                  />
+                  <div className={styles.registroTables}>
+                    <details className={styles.registroTable}>
+                      <summary>Condiciones de calidad del programa</summary>
+                      <div
+                        className={styles.richText}
+                        dangerouslySetInnerHTML={{
+                          __html: registroCalificadoContent.tabla1Html,
+                        }}
+                      />
+                    </details>
+                    <details className={styles.registroTable}>
+                      <summary>Condiciones de calidad institucionales</summary>
+                      <div
+                        className={styles.richText}
+                        dangerouslySetInnerHTML={{
+                          __html: registroCalificadoContent.tabla2Html,
+                        }}
+                      />
+                    </details>
+                  </div>
+                  <aside
+                    className={styles.registroNote}
+                    dangerouslySetInnerHTML={{
+                      __html: registroCalificadoContent.notaHtml,
+                    }}
+                  />
+                </>
+              ) : seccion.id === "que-es" && registroCalificadoContent?.tipo === "legado" ? (
+                <div
+                  className={styles.richText}
+                  dangerouslySetInnerHTML={{
+                    __html: registroCalificadoContent.contentHtml,
+                  }}
+                />
+              ) : (
+                <div className={`${styles.proseCard} ${styles.gestionFallback}`}>
+                  {REGISTRO_CALIFICADO_INTRO.map((parrafo, index) => (
+                    <p key={index}>{parrafo}</p>
+                  ))}
+                </div>
+              )}
+            </section>,
+          ]),
+        )}
+      />
     </article>
   );
 
