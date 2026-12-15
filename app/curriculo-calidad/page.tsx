@@ -26,6 +26,8 @@ import RequerimientosTabs from "./components/requerimientos-tabs/requerimientos-
 import { cargarOfertaAcademica } from "@/services/oferta-academica";
 import { getRegistroCalificadoContent } from "@/services/registro-calificado";
 import { getTramitesRegistroCalificado } from "@/services/tramites-registro-calificado";
+import { getProcesosDocumentosNormatividad } from "@/services/procesos-documentos-normatividad";
+import ProcesosDocumentosNormatividad from "./components/procesos-documentos-normatividad/procesos-documentos-normatividad";
 import { getEquipoCyc } from "@/services/equipo-cyc";
 import { getEstadisticasSemestre } from "@/services/estadisticas-semestre";
 import { getCirculares } from "@/services/circulares";
@@ -35,6 +37,7 @@ import {
   COMITE_INTRO,
   REGISTRO_SECCIONES,
   REGISTRO_CALIFICADO_INTRO,
+  REGISTRO_DOCUMENTACION_PESTANAS,
   ACREDITACION_INTRO,
   ACREDITACION_PUNTOS,
   GESTION_CURRICULAR_INTRO,
@@ -76,6 +79,8 @@ export default async function CurriculoCalidadPage() {
   const ofertaPromise = cargarOfertaAcademica();
   const registroCalificadoContentPromise = getRegistroCalificadoContent();
   const tramitesRegistroCalificadoPromise = getTramitesRegistroCalificado();
+  const procesosDocumentosNormatividadPromise =
+    getProcesosDocumentosNormatividad();
 
   try {
     page = await getCurriculoCalidadPage();
@@ -106,6 +111,8 @@ export default async function CurriculoCalidadPage() {
   const oferta = await ofertaPromise;
   const registroCalificadoContent = await registroCalificadoContentPromise;
   const tramitesRegistroCalificado = await tramitesRegistroCalificadoPromise;
+  const procesosDocumentosNormatividad =
+    await procesosDocumentosNormatividadPromise;
 
   /* ---- Panel "Inicio" (lo que ya estaba) ---- */
   const inicioPanel: ReactNode = (
@@ -257,6 +264,16 @@ export default async function CurriculoCalidadPage() {
                 />
               ) : seccion.id === "requerimientos" && tramitesRegistroCalificado.length > 0 ? (
                 <RequerimientosTabs requerimientos={tramitesRegistroCalificado} />
+              ) : seccion.id === "procesos-documentos-normatividad" && procesosDocumentosNormatividad ? (
+                <ProcesosDocumentosNormatividad
+                  contenido={procesosDocumentosNormatividad}
+                />
+              ) : seccion.id === "procesos-documentos-normatividad" ? (
+                <RequerimientosTabs
+                  requerimientos={REGISTRO_DOCUMENTACION_PESTANAS}
+                  ariaLabel="Procesos, documentos y normatividad del registro calificado"
+                  idPrefix="registro-documentacion"
+                />
               ) : seccion.id === "que-es" && registroCalificadoContent?.tipo === "separado" ? (
                 <>
                   <div

@@ -62,9 +62,7 @@ export type RegistroSeccion = {
     | "programas-registro"
     | "que-es"
     | "requerimientos"
-    | "procesos-procedimientos"
-    | "documentos-guia"
-    | "normatividad";
+    | "procesos-documentos-normatividad";
   label: string;
 };
 
@@ -72,9 +70,36 @@ export const REGISTRO_SECCIONES: RegistroSeccion[] = [
   { id: "programas-registro", label: "Programas con registro calificado" },
   { id: "que-es", label: "¿Qué es el registro calificado?" },
   { id: "requerimientos", label: "Requerimientos para el trámite del registro calificado" },
-  { id: "procesos-procedimientos", label: "Procesos y procedimientos" },
-  { id: "documentos-guia", label: "Documentos guía" },
-  { id: "normatividad", label: "Normatividad" },
+  {
+    id: "procesos-documentos-normatividad",
+    label: "Procesos, documentos y normatividad",
+  },
+];
+
+export type RegistroDocumentacionPestana = {
+  id: "procesos-procedimientos" | "documentos-guia" | "normatividad";
+  label: string;
+  contentHtml: string;
+};
+
+// TODO(content): reemplazar el texto provisional por el contenido definitivo
+// (o por los datos de Drupal cuando exista el tipo de contenido).
+export const REGISTRO_DOCUMENTACION_PESTANAS: RegistroDocumentacionPestana[] = [
+  {
+    id: "procesos-procedimientos",
+    label: "Procesos y procedimientos",
+    contentHtml: "<p>TODO(content): procesos y procedimientos del registro calificado.</p>",
+  },
+  {
+    id: "documentos-guia",
+    label: "Documentos guía",
+    contentHtml: "<p>TODO(content): documentos guía del registro calificado.</p>",
+  },
+  {
+    id: "normatividad",
+    label: "Normatividad",
+    contentHtml: "<p>TODO(content): normatividad del registro calificado.</p>",
+  },
 ];
 
 export const REGISTRO_CALIFICADO_INTRO: string[] = [

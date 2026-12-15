@@ -1,13 +1,25 @@
 "use client";
-import { useState, type KeyboardEvent } from "react";
-import type { RequerimientoRegistroCalificado } from "@/services/tramites-registro-calificado";
+import { useState, type KeyboardEvent, type ReactNode } from "react";
 import styles from "./requerimientos-tabs.module.css";
-const ID_PREFIX = "registro-requerimiento";
+const ID_PREFIX_DEFECTO = "registro-requerimiento";
+const ARIA_LABEL_DEFECTO = "Requerimientos para el trámite del registro calificado";
+export type PestanaRequerimiento = {
+  id: string;
+  label: string;
+  contentHtml?: string;
+  content?: ReactNode;
+};
 type RequerimientosTabsProps = {
-  requerimientos: RequerimientoRegistroCalificado[];
+  requerimientos: PestanaRequerimiento[];
+  /** Etiqueta accesible de la lista de pestañas. */
+  ariaLabel?: string;
+  /** Prefijo de los ids; debe ser distinto en cada instancia de la página. */
+  idPrefix?: string;
 };
 export default function RequerimientosTabs({
   requerimientos,
+  ariaLabel = ARIA_LABEL_DEFECTO,
+  idPrefix: ID_PREFIX = ID_PREFIX_DEFECTO,
 }: RequerimientosTabsProps) {
   const [activo, setActivo] = useState(requerimientos[0]?.id ?? "");
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
@@ -35,7 +47,7 @@ export default function RequerimientosTabs({
       <div
         className={styles.tablist}
         role="tablist"
-        aria-label="Requerimientos para el trámite del registro calificado"
+        aria-label={ariaLabel}
       >
         {requerimientos.map((requerimiento) => {
           const esActivo = requerimiento.id === activo;
@@ -67,10 +79,17 @@ export default function RequerimientosTabs({
           tabIndex={0}
           className={styles.panel}
         >
-          <div
-            className={styles.richText}
-            dangerouslySetInnerHTML={{ __html: requerimiento.contentHtml }}
-          />
+          <div className={styles.richText}>
+            {requerimiento.content !== undefined ? (
+              requerimiento.content
+            ) : (
+              <div
+                dangerouslySetInnerHTML={{
+                  __html: requerimiento.contentHtml ?? "",
+                }}
+              />
+            )}
+          </div>
         </div>
       ))}
     </div>
