@@ -108,7 +108,9 @@ function textoDeEtiqueta(html: string, etiqueta: string): string | null {
 function hrefDelItem(html: string): string | null {
   const enlace = html.match(/<a\b[^>]*>/i)?.[0];
   const match = enlace?.match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
-  const href = (match?.[1] ?? match?.[2] ?? match?.[3] ?? "").trim();
+  // El href viene como atributo HTML: "&amp;" debe volver a ser "&" para que
+  // la URL conserve sus parámetros de consulta.
+  const href = decodeHtmlEntities(match?.[1] ?? match?.[2] ?? match?.[3] ?? "").trim();
   if (!href) return null;
   if (/^(?:#|mailto:|tel:|data:|javascript:)/i.test(href)) return href;
   return resolveUrl(href, getPublicBaseUrl());
