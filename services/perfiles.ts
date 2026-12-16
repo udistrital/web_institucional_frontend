@@ -8,19 +8,17 @@ import { slugFiltro } from "@/lib/filtros";
  * Perfiles filtrados por taxonomía.
  *
  * En Drupal cada perfil es un contenido `integrantes_ud` cuyo campo
- * `field_area` apunta a un término del vocabulario `cyc_perfiles`. Cada
- * término representa la página o sección donde deben mostrarse los perfiles.
+ * `field_area` apunta al vocabulario real `area`. El término usado por los
+ * perfiles de Currículo y Calidad tiene el UUID `AREA_CURRICULO_CALIDAD_ID`.
  *
- * Primero se verifica que la taxonomía tenga un término para la página
- * (`getTerminoArea`). Solo si existe se piden los perfiles que lo usan.
- *
- * Los campos de foto, cargo y descripción se leen con los mismos nombres que
- * el contenido `integrantes` (`field_foto`, `field_puesto` y
- * `field_descripcion_integrante`), por lo que `integrantes_ud` debe tenerlos.
+ * La relación de imagen es `field_foto_perfil`; los atributos disponibles son
+ * `field_cargo` y `field_correo`.
  */
-const VOCABULARIO = "cyc_perfiles";
+const VOCABULARIO = "area";
 const TIPO_CONTENIDO = "integrantes_ud";
 const CAMPO_AREA = "field_area";
+const CAMPO_FOTO = "field_foto_perfil";
+const AREA_CURRICULO_CALIDAD_ID = "2c3e1cec-f0cc-46d7-a36a-7dd3bc7e276d";
 
 export type TerminoArea = {
   id: string;
@@ -41,11 +39,11 @@ type PerfilResource = {
   id: string;
   attributes?: {
     title?: string;
-    field_puesto?: string | null;
-    field_descripcion_integrante?: string | null;
+    field_cargo?: string | null;
+    field_correo?: string | null;
   };
   relationships?: {
-    field_foto?: {
+    [CAMPO_FOTO]?: {
       data?: { id?: string; meta?: { alt?: string } } | null;
     } | null;
   };
@@ -78,11 +76,21 @@ export async function getTerminoArea(area: string): Promise<TerminoArea | null> 
   try {
     const response = await fetchJson<TerminosResponse>(url);
 
-    for (const termino of response.data ?? []) {
+    const esCurriculoCalidad =
+      buscado === "curriculo-calidad" || buscado === "curriculo-y-calidad";
+    const terminos = (response.data ?? []).filter((termino) => {
       const nombre = termino.attributes?.name?.trim();
-      if (nombre && slugFiltro(nombre) === buscado) {
-        return { id: termino.id, nombre, slug: buscado };
-      }
+      return (
+        Boolean(nombre && slugFiltro(nombre) === buscado) ||
+        (esCurriculoCalidad && termino.id === AREA_CURRICULO_CALIDAD_ID)
+      );
+    });
+    const termino =
+      terminos.find((item) => item.id === AREA_CURRICULO_CALIDAD_ID) ?? terminos[0];
+
+    if (termino) {
+      const nombre = termino.attributes?.name?.trim();
+      if (nombre) return { id: termino.id, nombre, slug: buscado };
     }
     return null;
   } catch (error) {
@@ -102,7 +110,7 @@ export async function getPerfilesPorArea(area: string): Promise<Integrante[]> {
   const url = new URL(`/jsonapi/node/${TIPO_CONTENIDO}`, getServerBaseUrl());
   url.searchParams.set("filter[status]", "1");
   url.searchParams.set(`filter[${CAMPO_AREA}.id]`, termino.id);
-  url.searchParams.set("include", "field_foto");
+  url.searchParams.set("include", CAMPO_FOTO);
   url.searchParams.set("sort", "title");
 
   try {
@@ -111,7 +119,7 @@ export async function getPerfilesPorArea(area: string): Promise<Integrante[]> {
     const imageBaseUrl = getPublicBaseUrl();
 
     return (response.data ?? []).map((perfil) => {
-      const imageReference = perfil.relationships?.field_foto?.data;
+      const imageReference = perfil.relationships?.[CAMPO_FOTO]?.data;
       const imageFile = included.find(
         (item) => item.type === "file--file" && item.id === imageReference?.id,
       );
@@ -120,8 +128,10 @@ export async function getPerfilesPorArea(area: string): Promise<Integrante[]> {
       return {
         id: perfil.id,
         nombre,
-        puesto: perfil.attributes?.field_puesto ?? null,
-        descripcion: perfil.attributes?.field_descripcion_integrante ?? null,
+        puesto: perfil.attributes?.field_cargo ?? null,
+        correo: perfil.attributes?.field_correo ?? null,
+        // `integrantes_ud` no expone un campo de descripción.
+        descripcion: null,
         imageUrl: resolveUrl(imageFile?.attributes?.uri?.url, imageBaseUrl),
         imageAlt: imageReference?.meta?.alt || `Foto de ${nombre}`,
       };
