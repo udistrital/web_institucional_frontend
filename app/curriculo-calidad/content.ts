@@ -116,16 +116,6 @@ export const REGISTRO_CALIFICADO_PUNTOS: string[] = [
 /* 4. Acreditación                                                    */
 /* ------------------------------------------------------------------ */
 
-export const ACREDITACION_INTRO: string[] = [
-  "TODO(content): texto introductorio sobre los procesos de acreditación.",
-];
-
-export const ACREDITACION_PUNTOS: string[] = [
-  "TODO(content): acreditación institucional.",
-  "TODO(content): acreditación de programas académicos.",
-  "TODO(content): acreditación internacional.",
-];
-
 /* ------------------------------------------------------------------ */
 /* 5. Gestión curricular                                              */
 /* ------------------------------------------------------------------ */

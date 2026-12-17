@@ -38,8 +38,6 @@ import {
   REGISTRO_SECCIONES,
   REGISTRO_CALIFICADO_INTRO,
   REGISTRO_DOCUMENTACION_PESTANAS,
-  ACREDITACION_INTRO,
-  ACREDITACION_PUNTOS,
   GESTION_CURRICULAR_INTRO,
   GESTION_CURRICULAR_DOCUMENTOS,
   SIGUD_DOCUMENTOS,
@@ -342,18 +340,6 @@ export default async function CurriculoCalidadPage() {
           <h2 id="acreditacion-title">Acreditación</h2>
         </div>
       </div>
-
-      <div className={styles.proseCard}>
-        {ACREDITACION_INTRO.map((parrafo, index) => (
-          <p key={index}>{parrafo}</p>
-        ))}
-      </div>
-
-      <ul className={styles.pointsList}>
-        {ACREDITACION_PUNTOS.map((punto, index) => (
-          <li key={index}>{punto}</li>
-        ))}
-      </ul>
 
       <ProgramasRegistro
         programas={oferta.programas}
