@@ -132,6 +132,13 @@ export type AcreditacionSeccion = {
     | "requerimientos-acreditacion"
     | "procesos-documentos-normatividad-acreditacion";
   label: string;
+  children?: Array<{
+    id:
+      | "procesos-procedimientos-acreditacion"
+      | "documentos-guia-acreditacion"
+      | "normatividad-acreditacion";
+    label: string;
+  }>;
 };
 
 export const ACREDITACION_SECCIONES: AcreditacionSeccion[] = [
@@ -150,6 +157,14 @@ export const ACREDITACION_SECCIONES: AcreditacionSeccion[] = [
   {
     id: "procesos-documentos-normatividad-acreditacion",
     label: "Procesos, documentos y normatividad",
+    children: [
+      {
+        id: "procesos-procedimientos-acreditacion",
+        label: "Procesos y procedimientos",
+      },
+      { id: "documentos-guia-acreditacion", label: "Documentos guía" },
+      { id: "normatividad-acreditacion", label: "Normatividad" },
+    ],
   },
 ];
 

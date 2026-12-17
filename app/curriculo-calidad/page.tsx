@@ -376,23 +376,38 @@ export default async function CurriculoCalidadPage() {
         ariaLabel="Subsecciones de Acreditación"
         items={ACREDITACION_SECCIONES}
         panels={Object.fromEntries(
-          ACREDITACION_SECCIONES.map((seccion) => [
-            seccion.id,
-            <section
-              id={seccion.id}
-              className={styles.subSection}
-              key={seccion.id}
-            >
-              <h3 className={styles.subSectionTitle}>{seccion.label}</h3>
-              {seccion.id === "programas-acreditacion" && (
-                <ProgramasRegistro
-                  programas={oferta.programas}
-                  noDisponible={oferta.noDisponible}
-                  tipo="acreditacion"
-                />
-              )}
-            </section>,
-          ]),
+          ACREDITACION_SECCIONES.flatMap<[string, ReactNode]>((seccion) =>
+            seccion.children
+              ? seccion.children.map<[string, ReactNode]>((child) => [
+                  child.id,
+                  <section
+                    id={child.id}
+                    className={styles.subSection}
+                    key={child.id}
+                  >
+                    <h3 className={styles.subSectionTitle}>{child.label}</h3>
+                  </section>,
+                ])
+              : [
+                  [
+                    seccion.id,
+                    <section
+                      id={seccion.id}
+                      className={styles.subSection}
+                      key={seccion.id}
+                    >
+                      <h3 className={styles.subSectionTitle}>{seccion.label}</h3>
+                      {seccion.id === "programas-acreditacion" && (
+                        <ProgramasRegistro
+                          programas={oferta.programas}
+                          noDisponible={oferta.noDisponible}
+                          tipo="acreditacion"
+                        />
+                      )}
+                    </section>,
+                  ],
+                ],
+          ),
         )}
       />
     </article>
