@@ -2,14 +2,7 @@ import DocumentCard, {
   type DocumentKind,
 } from "@/components/common/document-card/document-card";
 import type { ProcesosDocumentosNormatividad } from "@/services/procesos-documentos-normatividad";
-import RequerimientosTabs, {
-  type PestanaRequerimiento,
-} from "../requerimientos-tabs/requerimientos-tabs";
 import styles from "./procesos-documentos-normatividad.module.css";
-
-type ProcesosDocumentosNormatividadProps = {
-  contenido: ProcesosDocumentosNormatividad;
-};
 
 function tipoDeDocumento(url: string): DocumentKind {
   const extension = url.split(/[?#]/)[0].split(".").pop()?.toLowerCase();
@@ -19,7 +12,20 @@ function tipoDeDocumento(url: string): DocumentKind {
   return "enlace";
 }
 
-function DocumentosGuia({
+export function ProcesosProcedimientos({
+  html,
+}: {
+  html: ProcesosDocumentosNormatividad["procesosHtml"];
+}) {
+  return html ? (
+    <div
+      className={styles.richText}
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  ) : null;
+}
+
+export function DocumentosGuia({
   documentos,
 }: {
   documentos: ProcesosDocumentosNormatividad["documentosGuia"];
@@ -52,7 +58,7 @@ function DocumentosGuia({
   );
 }
 
-function Normatividad({
+export function Normatividad({
   categorias,
 }: {
   categorias: ProcesosDocumentosNormatividad["normatividad"];
@@ -93,40 +99,5 @@ function Normatividad({
           </details>
         ))}
     </div>
-  );
-}
-
-export default function ProcesosDocumentosNormatividad({
-  contenido,
-}: ProcesosDocumentosNormatividadProps) {
-  const pestanas: PestanaRequerimiento[] = [
-    {
-      id: "procesos-procedimientos",
-      label: "Procesos y procedimientos",
-      content: contenido.procesosHtml ? (
-        <div
-          className={styles.richText}
-          dangerouslySetInnerHTML={{ __html: contenido.procesosHtml }}
-        />
-      ) : null,
-    },
-    {
-      id: "documentos-guia",
-      label: "Documentos guía",
-      content: <DocumentosGuia documentos={contenido.documentosGuia} />,
-    },
-    {
-      id: "normatividad",
-      label: "Normatividad",
-      content: <Normatividad categorias={contenido.normatividad} />,
-    },
-  ];
-
-  return (
-    <RequerimientosTabs
-      ariaLabel="Procesos, documentos y normatividad del registro calificado"
-      idPrefix="registro-documentacion"
-      requerimientos={pestanas}
-    />
   );
 }

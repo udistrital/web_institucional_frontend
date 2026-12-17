@@ -64,6 +64,10 @@ export type RegistroSeccion = {
     | "requerimientos"
     | "procesos-documentos-normatividad";
   label: string;
+  children?: Array<{
+    id: "procesos-procedimientos" | "documentos-guia" | "normatividad";
+    label: string;
+  }>;
 };
 
 export const REGISTRO_SECCIONES: RegistroSeccion[] = [
@@ -73,6 +77,11 @@ export const REGISTRO_SECCIONES: RegistroSeccion[] = [
   {
     id: "procesos-documentos-normatividad",
     label: "Procesos, documentos y normatividad",
+    children: [
+      { id: "procesos-procedimientos", label: "Procesos y procedimientos" },
+      { id: "documentos-guia", label: "Documentos guía" },
+      { id: "normatividad", label: "Normatividad" },
+    ],
   },
 ];
 
