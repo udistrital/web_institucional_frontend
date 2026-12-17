@@ -17,6 +17,7 @@ export type AnchorNavItem = {
 type AnchorNavProps = {
   items: AnchorNavItem[];
   panels: Record<string, ReactNode>;
+  ariaLabel?: string;
 };
 
 function getHeaderHeight(): number {
@@ -39,7 +40,11 @@ function hasActiveChild(item: AnchorNavItem, activeId: string): boolean {
   return item.children?.some((child) => child.id === activeId) ?? false;
 }
 
-export default function AnchorNav({ items, panels }: AnchorNavProps) {
+export default function AnchorNav({
+  items,
+  panels,
+  ariaLabel = "Subsecciones del comité",
+}: AnchorNavProps) {
   const [activeId, setActiveId] = useState<string>(items[0]?.id ?? "");
   const [expandedIds, setExpandedIds] = useState<string[]>([]);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -76,7 +81,7 @@ export default function AnchorNav({ items, panels }: AnchorNavProps) {
   return (
     <div className={styles.layout}>
       <aside className={styles.aside}>
-        <nav className={styles.nav} aria-label="Subsecciones del comité">
+        <nav className={styles.nav} aria-label={ariaLabel}>
           <ul className={styles.navList}>
             {items.map((item) => {
               const hasChildren = Boolean(item.children?.length);

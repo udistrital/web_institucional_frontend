@@ -39,6 +39,7 @@ import {
   SECTIONS,
   COMITE_SECCIONES,
   COMITE_INTRO,
+  ACREDITACION_SECCIONES,
   REGISTRO_SECCIONES,
   REGISTRO_CALIFICADO_INTRO,
   REGISTRO_DOCUMENTACION_PESTANAS,
@@ -371,10 +372,28 @@ export default async function CurriculoCalidadPage() {
         </div>
       </div>
 
-      <ProgramasRegistro
-        programas={oferta.programas}
-        noDisponible={oferta.noDisponible}
-        tipo="acreditacion"
+      <AnchorNav
+        ariaLabel="Subsecciones de Acreditación"
+        items={ACREDITACION_SECCIONES}
+        panels={Object.fromEntries(
+          ACREDITACION_SECCIONES.map((seccion) => [
+            seccion.id,
+            <section
+              id={seccion.id}
+              className={styles.subSection}
+              key={seccion.id}
+            >
+              <h3 className={styles.subSectionTitle}>{seccion.label}</h3>
+              {seccion.id === "programas-acreditacion" && (
+                <ProgramasRegistro
+                  programas={oferta.programas}
+                  noDisponible={oferta.noDisponible}
+                  tipo="acreditacion"
+                />
+              )}
+            </section>,
+          ]),
+        )}
       />
     </article>
   );

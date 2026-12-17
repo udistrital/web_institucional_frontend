@@ -125,6 +125,34 @@ export const REGISTRO_CALIFICADO_PUNTOS: string[] = [
 /* 4. Acreditación                                                    */
 /* ------------------------------------------------------------------ */
 
+export type AcreditacionSeccion = {
+  id:
+    | "programas-acreditacion"
+    | "que-es-acreditacion"
+    | "requerimientos-acreditacion"
+    | "procesos-documentos-normatividad-acreditacion";
+  label: string;
+};
+
+export const ACREDITACION_SECCIONES: AcreditacionSeccion[] = [
+  {
+    id: "programas-acreditacion",
+    label: "Programas con acreditación de alta calidad",
+  },
+  {
+    id: "que-es-acreditacion",
+    label: "¿Qué es la acreditación de alta calidad?",
+  },
+  {
+    id: "requerimientos-acreditacion",
+    label: "Requerimientos para acreditación",
+  },
+  {
+    id: "procesos-documentos-normatividad-acreditacion",
+    label: "Procesos, documentos y normatividad",
+  },
+];
+
 /* ------------------------------------------------------------------ */
 /* 5. Gestión curricular                                              */
 /* ------------------------------------------------------------------ */
