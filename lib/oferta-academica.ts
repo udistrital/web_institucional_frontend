@@ -9,6 +9,7 @@ export type ProgramaAcademico = {
   modalidad: string | null;
   titulacion: string | null;
   acreditacionAltaCalidad: boolean;
+  acreditacionPdfUrl: string | null;
   coordinador: string | null;
   correo: string | null;
   direccion: string | null;

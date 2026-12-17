@@ -232,7 +232,9 @@ export default function DetalleProgramaModal({
                   {esPregrado && <Dato etiqueta="Puntaje Saber 11" valor={programa.puntajeSaber11} />}
                 </dl>
 
-                {(programa.normaInternaUrl || programa.registroCalificadoUrl) && (
+                {(programa.normaInternaUrl ||
+                  programa.registroCalificadoUrl ||
+                  (programa.acreditacionAltaCalidad && programa.acreditacionPdfUrl)) && (
                   <div className={styles.modalDocuments}>
                     <Documento
                       descripcion={programa.normaInternaDescripcion}
@@ -244,6 +246,13 @@ export default function DetalleProgramaModal({
                       titulo="Registro calificado"
                       url={programa.registroCalificadoUrl}
                     />
+                    {programa.acreditacionAltaCalidad && (
+                      <Documento
+                        descripcion={null}
+                        titulo="Acreditación de alta calidad"
+                        url={programa.acreditacionPdfUrl}
+                      />
+                    )}
                   </div>
                 )}
 

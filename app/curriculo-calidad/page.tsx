@@ -354,6 +354,12 @@ export default async function CurriculoCalidadPage() {
           <li key={index}>{punto}</li>
         ))}
       </ul>
+
+      <ProgramasRegistro
+        programas={oferta.programas}
+        noDisponible={oferta.noDisponible}
+        tipo="acreditacion"
+      />
     </article>
   );
 
