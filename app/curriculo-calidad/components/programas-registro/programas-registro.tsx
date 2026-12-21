@@ -8,6 +8,8 @@ import styles from "./programas-registro.module.css";
 // Orden de los niveles; los que no encajen van al final en orden alfabético.
 const ORDEN_NIVEL = ["Pregrado", "Especialización", "Maestría", "Doctorado"];
 
+type TipoProgramas = "registro" | "acreditacion";
+
 function nivelDe(programa: ProgramaAcademico): string {
   return programa.nivelFiltro ?? programa.nivel ?? "Otros programas";
 }
@@ -77,33 +79,41 @@ function IconoFiltro({ nombre }: { nombre: SimboloFiltro }) {
 export default function ProgramasRegistro({
   programas,
   noDisponible,
+  tipo = "registro",
 }: {
   programas: ProgramaAcademico[];
   noDisponible: boolean;
+  tipo?: TipoProgramas;
 }) {
-  // "Cuenta con registro calificado" = tiene el documento field_registro_calificado.
-  const conRegistro = useMemo(
-    () => programas.filter((programa) => programa.registroCalificadoUrl),
-    [programas],
+  const esAcreditacion = tipo === "acreditacion";
+  const prefijo = esAcreditacion ? "acreditacion" : "registro";
+  const conDocumento = useMemo(
+    () =>
+      programas.filter((programa) =>
+        esAcreditacion
+          ? programa.acreditacionAltaCalidad && Boolean(programa.acreditacionPdfUrl)
+          : Boolean(programa.registroCalificadoUrl),
+      ),
+    [esAcreditacion, programas],
   );
 
   const facultades = useMemo(
     () =>
-      [...new Set(conRegistro.map((p) => p.facultad).filter((f): f is string => Boolean(f)))].sort(
+      [...new Set(conDocumento.map((p) => p.facultad).filter((f): f is string => Boolean(f)))].sort(
         (a, b) => a.localeCompare(b, "es"),
       ),
-    [conRegistro],
+    [conDocumento],
   );
 
   const niveles = useMemo(
-    () => ordenarNiveles([...new Set(conRegistro.map(nivelDe))]),
-    [conRegistro],
+    () => ordenarNiveles([...new Set(conDocumento.map(nivelDe))]),
+    [conDocumento],
   );
 
   const [facultad, setFacultad] = useState("");
   const [nivel, setNivel] = useState("");
 
-  const filtrados = conRegistro.filter(
+  const filtrados = conDocumento.filter(
     (p) => (!facultad || p.facultad === facultad) && (!nivel || nivelDe(p) === nivel),
   );
 
@@ -114,10 +124,12 @@ export default function ProgramasRegistro({
       </p>
     );
   }
-  if (!conRegistro.length) {
+  if (!conDocumento.length) {
     return (
       <p className={styles.vacio}>
-        No hay programas con registro calificado publicados.
+        {esAcreditacion
+          ? "No hay programas con acreditación de alta calidad publicados."
+          : "No hay programas con registro calificado publicados."}
       </p>
     );
   }
@@ -130,18 +142,23 @@ export default function ProgramasRegistro({
     grupos.get(clave)!.push(programa);
   }
   const nivelesVisibles = ordenarNiveles([...grupos.keys()]);
+  const tituloResumen = esAcreditacion
+    ? "con acreditación de alta calidad"
+    : "con registro calificado vigente";
 
   return (
     <div className={styles.wrap}>
-      <section aria-labelledby="filtros-registro-title" className={styles.filters}>
+      <section aria-labelledby={`filtros-${prefijo}-title`} className={styles.filters}>
         <div className={styles.filtersHeading}>
           <div className={styles.filtersTitleGroup}>
             <span aria-hidden="true" className={styles.filtersTitleIcon}>
               <IconoFiltro nombre="filtros" />
             </span>
             <div>
-              <p className={styles.sectionKicker}>Registro calificado</p>
-              <h3 id="filtros-registro-title">Filtrar programas</h3>
+              <p className={styles.sectionKicker}>
+                {esAcreditacion ? "Acreditación" : "Registro calificado"}
+              </p>
+              <h3 id={`filtros-${prefijo}-title`}>Filtrar programas</h3>
             </div>
           </div>
           <button
@@ -165,7 +182,7 @@ export default function ProgramasRegistro({
               Facultad
             </span>
             <select
-              id="registro-facultad"
+              id={`${prefijo}-facultad`}
               value={facultad}
               onChange={(event) => setFacultad(event.target.value)}
             >
@@ -184,7 +201,7 @@ export default function ProgramasRegistro({
               Nivel de formación
             </span>
             <select
-              id="registro-nivel"
+              id={`${prefijo}-nivel`}
               value={nivel}
               onChange={(event) => setNivel(event.target.value)}
             >
@@ -200,9 +217,7 @@ export default function ProgramasRegistro({
       </section>
 
       <p className={styles.resumen}>
-        {filtrados.length}{" "}
-        {filtrados.length === 1 ? "programa" : "programas"} con registro calificado
-        vigente.
+        {filtrados.length} {filtrados.length === 1 ? "programa" : "programas"} {tituloResumen}.
       </p>
 
       {nivelesVisibles.length === 0 ? (
@@ -218,33 +233,39 @@ export default function ProgramasRegistro({
                 {clave} <span className={styles.conteo}>{lista.length}</span>
               </h4>
               <ul className={styles.lista}>
-                {lista.map((programa) => (
-                  <li className={styles.item} key={programa.id}>
-                    <div className={styles.info}>
-                      {programa.paginaProgramaUrl ? (
-                        <Link className={styles.nombre} href={programa.paginaProgramaUrl}>
-                          {programa.nombre}
-                        </Link>
-                      ) : (
-                        <span className={styles.nombre}>{programa.nombre}</span>
-                      )}
-                      <p className={styles.meta}>
-                        {[programa.facultad, programa.modalidad, programa.jornada]
-                          .filter(Boolean)
-                          .join(" · ")}
-                        {programa.snies ? ` · SNIES ${programa.snies}` : ""}
-                      </p>
-                    </div>
-                    <a
-                      className={styles.doc}
-                      href={programa.registroCalificadoUrl!}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Ver registro <span aria-hidden="true">↗</span>
-                    </a>
-                  </li>
-                ))}
+                {lista.map((programa) => {
+                  const documentoUrl = esAcreditacion
+                    ? programa.acreditacionPdfUrl
+                    : programa.registroCalificadoUrl;
+                  return (
+                    <li className={styles.item} key={programa.id}>
+                      <div className={styles.info}>
+                        {programa.paginaProgramaUrl ? (
+                          <Link className={styles.nombre} href={programa.paginaProgramaUrl}>
+                            {programa.nombre}
+                          </Link>
+                        ) : (
+                          <span className={styles.nombre}>{programa.nombre}</span>
+                        )}
+                        <p className={styles.meta}>
+                          {[programa.facultad, programa.modalidad, programa.jornada]
+                            .filter(Boolean)
+                            .join(" · ")}
+                          {programa.snies ? ` · SNIES ${programa.snies}` : ""}
+                        </p>
+                      </div>
+                      <a
+                        aria-label={`${esAcreditacion ? "Ver resolución de acreditación" : "Ver registro calificado"} de ${programa.nombre}; abre en una pestaña nueva`}
+                        className={styles.doc}
+                        href={documentoUrl!}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {esAcreditacion ? "Ver resolución" : "Ver registro"} <span aria-hidden="true">↗</span>
+                      </a>
+                    </li>
+                  );
+                })}
               </ul>
             </section>
           );

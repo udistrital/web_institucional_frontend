@@ -25,25 +25,37 @@
   display: none;
 }
 
+.navList,
+.childrenList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
 .navList {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  list-style: none;
-  margin: 0;
   padding: 0.35rem;
 }
 
+.navGroup {
+  min-width: 0;
+}
+
 .navItem {
+  align-items: center;
   background: none;
   border: 0;
   border-left: 0;
   border-radius: 0;
   color: #333;
   cursor: pointer;
+  display: flex;
   font: inherit;
   font-size: var(--fs-sm);
   font-weight: 700;
+  justify-content: space-between;
   line-height: 1.15;
   padding: 1.15rem 1rem;
   text-align: left;
@@ -53,6 +65,13 @@
 
 .navItem:hover {
   color: var(--institutional-red);
+}
+
+.navItem:focus-visible {
+  outline: 3px solid var(--institutional-gold);
+  outline-offset: -3px;
+  position: relative;
+  z-index: 1;
 }
 
 .navLabel {
@@ -76,6 +95,36 @@
 .navItemActive:hover .navLabel {
   color: #fff;
   text-decoration: none;
+}
+
+.navItemParent {
+  gap: 0.5rem;
+}
+
+.chevron {
+  flex: none;
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 0.7;
+}
+
+.childrenList {
+  border-left: 3px solid var(--institutional-gold);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin: 0.15rem 0 0.25rem 0.75rem;
+  padding: 0 0 0 0.45rem;
+}
+
+.childrenList[hidden] {
+  display: none;
+}
+
+.navItemChild {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  padding: 0.8rem 0.75rem;
 }
 
 .content {
@@ -110,6 +159,12 @@
     scrollbar-width: thin;
   }
 
+  .navList > li {
+    align-items: stretch;
+    display: flex;
+    flex: 0 0 auto;
+  }
+
   .navItem {
     border-left: 0;
     border-bottom: 0;
@@ -123,5 +178,31 @@
   .navItemActive {
     background: var(--institutional-red);
     border-left-color: transparent;
+  }
+
+  .navGroup {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .childrenList {
+    align-items: stretch;
+    flex-direction: row;
+    gap: 0.25rem;
+    margin: 0.25rem 0 0;
+    padding: 0.2rem 0 0.2rem 0.35rem;
+    border-left-width: 2px;
+  }
+
+  .navItemChild {
+    font-size: var(--fs-xs);
+    padding: 0.7rem 0.8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navItem {
+    transition: none;
   }
 }
