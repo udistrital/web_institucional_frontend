@@ -15,7 +15,7 @@ import FacultiesSection from "@/app/components/home/FacultiesSection";
 import type { Faculty } from "@/types/domain";
 import PurposesDiagram from "./components/purposes-diagram/purposes-diagram";
 import SigudEmbedPanel from "./components/sigud-embed-panel/sigud-embed-panel";
-import AnchorNav from "./components/anchor-nav/anchor-nav";
+import AnchorNav from "@/components/common/anchor-nav/anchor-nav";
 import PlanDeAccionBar from "./components/plan-de-accion-bar/plan-de-accion-bar";
 import InformesDeGestionBar from "./components/informes-de-gestion-bar/informes-de-gestion-bar";
 import EquipoTabs from "./components/equipo-tabs/equipo-tabs";
