@@ -33,6 +33,7 @@ type ProgramaDrupal = {
   field_modalidad_del_programa?: ReferenciaTermino;
   field_titulacion?: string | null;
   field_acreditacion_alta_calidad?: boolean | null;
+  field_acreditacion_pdf?: ArchivoDrupal;
   field_coordinador?: string | null;
   field_correo_programa?: string | null;
   field_direccion_programa?: string | null;
@@ -64,6 +65,7 @@ const PARAMETROS_PROGRAMA = {
     "field_imagen_oferta_academica",
     "field_norma_interna_de_creacion",
     "field_registro_calificado",
+    "field_acreditacion_pdf",
   ].join(","),
   sort: "field_nombre_programa",
   "page[limit]": "50",
@@ -118,6 +120,10 @@ function normalizarPrograma(recurso: ProgramaDrupal): ProgramaAcademico {
     modalidad: nombreTermino(recurso.field_modalidad_del_programa),
     titulacion: texto(recurso.field_titulacion),
     acreditacionAltaCalidad: recurso.field_acreditacion_alta_calidad === true,
+    acreditacionPdfUrl: resolveUrl(
+      recurso.field_acreditacion_pdf?.uri?.url ?? undefined,
+      getPublicBaseUrl(),
+    ),
     coordinador: texto(recurso.field_coordinador),
     correo: texto(recurso.field_correo_programa),
     direccion: texto(recurso.field_direccion_programa),

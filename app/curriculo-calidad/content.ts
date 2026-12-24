@@ -64,6 +64,10 @@ export type RegistroSeccion = {
     | "requerimientos"
     | "procesos-documentos-normatividad";
   label: string;
+  children?: Array<{
+    id: "procesos-procedimientos" | "documentos-guia" | "normatividad";
+    label: string;
+  }>;
 };
 
 export const REGISTRO_SECCIONES: RegistroSeccion[] = [
@@ -73,6 +77,11 @@ export const REGISTRO_SECCIONES: RegistroSeccion[] = [
   {
     id: "procesos-documentos-normatividad",
     label: "Procesos, documentos y normatividad",
+    children: [
+      { id: "procesos-procedimientos", label: "Procesos y procedimientos" },
+      { id: "documentos-guia", label: "Documentos guía" },
+      { id: "normatividad", label: "Normatividad" },
+    ],
   },
 ];
 
@@ -116,14 +125,47 @@ export const REGISTRO_CALIFICADO_PUNTOS: string[] = [
 /* 4. Acreditación                                                    */
 /* ------------------------------------------------------------------ */
 
-export const ACREDITACION_INTRO: string[] = [
-  "TODO(content): texto introductorio sobre los procesos de acreditación.",
-];
+export type AcreditacionSeccion = {
+  id:
+    | "programas-acreditacion"
+    | "que-es-acreditacion"
+    | "requerimientos-acreditacion"
+    | "procesos-documentos-normatividad-acreditacion";
+  label: string;
+  children?: Array<{
+    id:
+      | "procesos-procedimientos-acreditacion"
+      | "documentos-guia-acreditacion"
+      | "normatividad-acreditacion";
+    label: string;
+  }>;
+};
 
-export const ACREDITACION_PUNTOS: string[] = [
-  "TODO(content): acreditación institucional.",
-  "TODO(content): acreditación de programas académicos.",
-  "TODO(content): acreditación internacional.",
+export const ACREDITACION_SECCIONES: AcreditacionSeccion[] = [
+  {
+    id: "programas-acreditacion",
+    label: "Programas con acreditación de alta calidad",
+  },
+  {
+    id: "que-es-acreditacion",
+    label: "¿Qué es la acreditación de alta calidad?",
+  },
+  {
+    id: "requerimientos-acreditacion",
+    label: "Requerimientos para acreditación",
+  },
+  {
+    id: "procesos-documentos-normatividad-acreditacion",
+    label: "Procesos, documentos y normatividad",
+    children: [
+      {
+        id: "procesos-procedimientos-acreditacion",
+        label: "Procesos y procedimientos",
+      },
+      { id: "documentos-guia-acreditacion", label: "Documentos guía" },
+      { id: "normatividad-acreditacion", label: "Normatividad" },
+    ],
+  },
 ];
 
 /* ------------------------------------------------------------------ */

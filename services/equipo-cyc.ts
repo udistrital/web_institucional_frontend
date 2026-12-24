@@ -6,13 +6,13 @@ import { slugFiltro } from "@/lib/filtros";
 /**
  * Equipo de trabajo del Subsistema de Currículo y Calidad.
  *
- * Drupal publica estos perfiles como `integrantes_ud`. El área real es el
- * término `area` con UUID fijo, y los integrantes se agrupan por `field_rol`
- * (vocabulario `parte_de`).
+ * Drupal publica estos perfiles como `integrantes`. El área se obtiene del
+ * vocabulario `area` por nombre para no depender de UUID entre ambientes, y
+ * los integrantes se agrupan por `field_rol`.
  */
-const TIPO_CONTENIDO = "integrantes_ud";
-const AREA_ID = "2c3e1cec-f0cc-46d7-a36a-7dd3bc7e276d";
-const CAMPO_FOTO = "field_foto_perfil";
+const TIPO_CONTENIDO = "integrantes";
+const AREA_SLUG = "curriculo-y-calidad";
+const CAMPO_FOTO = "field_foto";
 
 export type RolEquipo = "funcionarios" | "comite";
 
@@ -32,6 +32,7 @@ type IntegranteResource = {
   id: string;
   attributes?: {
     title?: string;
+    field_puesto?: string | null;
     field_cargo?: string | null;
     field_correo?: string | null;
   };
@@ -53,6 +54,13 @@ type Response = {
   included?: IncludedResource[];
 };
 
+type AreaResponse = {
+  data?: Array<{
+    id: string;
+    attributes?: { name?: string };
+  }>;
+};
+
 /**
  * Normaliza el valor de `field_rol` a una de las dos categorías. Acepta
  * texto, clave de lista o nombre de término (p. ej. "Integrantes de comité",
@@ -67,10 +75,33 @@ function normalizarRol(valor: string | null | undefined): RolEquipo | null {
 }
 
 export async function getEquipoCyc(): Promise<IntegranteEquipo[]> {
+  let areaId: string | undefined;
+
+  try {
+    const areaUrl = new URL("/jsonapi/taxonomy_term/area", getServerBaseUrl());
+    areaUrl.searchParams.set("filter[status]", "1");
+    areaUrl.searchParams.set("page[limit]", "100");
+
+    const areaResponse = await fetchJson<AreaResponse>(areaUrl);
+    areaId = areaResponse.data?.find(
+      (term) => slugFiltro(term.attributes?.name) === AREA_SLUG,
+    )?.id;
+  } catch (error) {
+    console.error("No se pudo resolver el área de Currículo y Calidad:", error);
+    return [];
+  }
+
+  if (!areaId) {
+    console.error(
+      `No existe el término de área "${AREA_SLUG}" en Drupal.`,
+    );
+    return [];
+  }
+
   const url = new URL(`/jsonapi/node/${TIPO_CONTENIDO}`, getServerBaseUrl());
   url.searchParams.set("filter[status]", "1");
-  url.searchParams.set("filter[field_area.id]", AREA_ID);
-  url.searchParams.set("include", `field_rol,${CAMPO_FOTO}`);
+  url.searchParams.set("filter[field_area.id]", areaId);
+  url.searchParams.set("include", `field_area,field_rol,${CAMPO_FOTO}`);
   url.searchParams.set("sort", "title");
 
   try {
@@ -96,7 +127,10 @@ export async function getEquipoCyc(): Promise<IntegranteEquipo[]> {
       return {
         id: integrante.id,
         nombre,
-        cargo: integrante.attributes?.field_cargo?.trim() || null,
+        cargo:
+          integrante.attributes?.field_puesto?.trim() ||
+          integrante.attributes?.field_cargo?.trim() ||
+          null,
         correo: integrante.attributes?.field_correo?.trim() || null,
         imageUrl: resolveUrl(imageFile?.attributes?.uri?.url, imageBaseUrl),
         imageAlt: imageReference?.meta?.alt || `Foto de ${nombre}`,

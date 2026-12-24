@@ -4,7 +4,6 @@ import ScrollToTop from "@/components/layout/scroll-to-top/scroll-to-top";
 import ContactWidget from "@/components/layout/contact-widget/contact-widget";
 import AccessibilityToolbar from "@/components/layout/accessibility-toolbar/accessibility-toolbar";
 import Footer from "@/components/layout/footer/footer";
-import FooterReveal from "@/components/layout/footer/footer-reveal";
 import HeaderContainer from "@/components/layout/header/header-container";
 import "./globals.css";
 
@@ -39,10 +38,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${montserrat.variable} ${lato.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <FooterReveal footer={<Footer />}>
-          <HeaderContainer />
-          <main>{children}</main>
-        </FooterReveal>
+        <HeaderContainer />
+        <main>{children}</main>
+        <Footer />
         <ContactWidget />
         <ScrollToTop />
         <AccessibilityToolbar />

@@ -27,7 +27,11 @@ import { cargarOfertaAcademica } from "@/services/oferta-academica";
 import { getRegistroCalificadoContent } from "@/services/registro-calificado";
 import { getTramitesRegistroCalificado } from "@/services/tramites-registro-calificado";
 import { getProcesosDocumentosNormatividad } from "@/services/procesos-documentos-normatividad";
-import ProcesosDocumentosNormatividad from "./components/procesos-documentos-normatividad/procesos-documentos-normatividad";
+import {
+  DocumentosGuia,
+  Normatividad,
+  ProcesosProcedimientos,
+} from "./components/procesos-documentos-normatividad/procesos-documentos-normatividad";
 import { getEquipoCyc } from "@/services/equipo-cyc";
 import { getEstadisticasSemestre } from "@/services/estadisticas-semestre";
 import { getCirculares } from "@/services/circulares";
@@ -35,11 +39,10 @@ import {
   SECTIONS,
   COMITE_SECCIONES,
   COMITE_INTRO,
+  ACREDITACION_SECCIONES,
   REGISTRO_SECCIONES,
   REGISTRO_CALIFICADO_INTRO,
   REGISTRO_DOCUMENTACION_PESTANAS,
-  ACREDITACION_INTRO,
-  ACREDITACION_PUNTOS,
   GESTION_CURRICULAR_INTRO,
   GESTION_CURRICULAR_DOCUMENTOS,
   SIGUD_DOCUMENTOS,
@@ -253,78 +256,104 @@ export default async function CurriculoCalidadPage() {
       <AnchorNav
         items={REGISTRO_SECCIONES}
         panels={Object.fromEntries(
-          REGISTRO_SECCIONES.map((seccion) => [
-            seccion.id,
-            <section id={seccion.id} className={styles.subSection} key={seccion.id}>
-              <h3 className={styles.subSectionTitle}>{seccion.label}</h3>
-              {seccion.id === "programas-registro" ? (
-                <ProgramasRegistro
-                  programas={oferta.programas}
-                  noDisponible={oferta.noDisponible}
-                />
-              ) : seccion.id === "requerimientos" && tramitesRegistroCalificado.length > 0 ? (
-                <RequerimientosTabs requerimientos={tramitesRegistroCalificado} />
-              ) : seccion.id === "procesos-documentos-normatividad" && procesosDocumentosNormatividad ? (
-                <ProcesosDocumentosNormatividad
-                  contenido={procesosDocumentosNormatividad}
-                />
-              ) : seccion.id === "procesos-documentos-normatividad" ? (
-                <RequerimientosTabs
-                  requerimientos={REGISTRO_DOCUMENTACION_PESTANAS}
-                  ariaLabel="Procesos, documentos y normatividad del registro calificado"
-                  idPrefix="registro-documentacion"
-                />
-              ) : seccion.id === "que-es" && registroCalificadoContent?.tipo === "separado" ? (
-                <>
-                  <div
-                    className={styles.richText}
-                    dangerouslySetInnerHTML={{
-                      __html: registroCalificadoContent.introduccionHtml,
-                    }}
-                  />
-                  <div className={styles.registroTables}>
-                    <details className={styles.registroTable}>
-                      <summary>Condiciones de calidad del programa</summary>
+          REGISTRO_SECCIONES.flatMap<[string, ReactNode]>((seccion) =>
+            seccion.children
+              ? seccion.children.map<[string, ReactNode]>((child) => [
+                  child.id,
+                  <section id={child.id} className={styles.subSection} key={child.id}>
+                    <h3 className={styles.subSectionTitle}>{child.label}</h3>
+                    {procesosDocumentosNormatividad ? (
+                      child.id === "procesos-procedimientos" ? (
+                        <ProcesosProcedimientos
+                          html={procesosDocumentosNormatividad.procesosHtml}
+                        />
+                      ) : child.id === "documentos-guia" ? (
+                        <DocumentosGuia
+                          documentos={procesosDocumentosNormatividad.documentosGuia}
+                        />
+                      ) : (
+                        <Normatividad
+                          categorias={procesosDocumentosNormatividad.normatividad}
+                        />
+                      )
+                    ) : (
                       <div
                         className={styles.richText}
                         dangerouslySetInnerHTML={{
-                          __html: registroCalificadoContent.tabla1Html,
+                          __html:
+                            REGISTRO_DOCUMENTACION_PESTANAS.find(
+                              (pestana) => pestana.id === child.id,
+                            )?.contentHtml ?? "",
                         }}
                       />
-                    </details>
-                    <details className={styles.registroTable}>
-                      <summary>Condiciones de calidad institucionales</summary>
-                      <div
-                        className={styles.richText}
-                        dangerouslySetInnerHTML={{
-                          __html: registroCalificadoContent.tabla2Html,
-                        }}
-                      />
-                    </details>
-                  </div>
-                  <aside
-                    className={styles.registroNote}
-                    dangerouslySetInnerHTML={{
-                      __html: registroCalificadoContent.notaHtml,
-                    }}
-                  />
-                </>
-              ) : seccion.id === "que-es" && registroCalificadoContent?.tipo === "legado" ? (
-                <div
-                  className={styles.richText}
-                  dangerouslySetInnerHTML={{
-                    __html: registroCalificadoContent.contentHtml,
-                  }}
-                />
-              ) : (
-                <div className={`${styles.proseCard} ${styles.gestionFallback}`}>
-                  {REGISTRO_CALIFICADO_INTRO.map((parrafo, index) => (
-                    <p key={index}>{parrafo}</p>
-                  ))}
-                </div>
-              )}
-            </section>,
-          ]),
+                    )}
+                  </section>,
+                ])
+              : [
+                  [
+                    seccion.id,
+                    <section id={seccion.id} className={styles.subSection} key={seccion.id}>
+                      <h3 className={styles.subSectionTitle}>{seccion.label}</h3>
+                      {seccion.id === "programas-registro" ? (
+                        <ProgramasRegistro
+                          programas={oferta.programas}
+                          noDisponible={oferta.noDisponible}
+                        />
+                      ) : seccion.id === "requerimientos" && tramitesRegistroCalificado.length > 0 ? (
+                        <RequerimientosTabs requerimientos={tramitesRegistroCalificado} />
+                      ) : seccion.id === "que-es" && registroCalificadoContent?.tipo === "separado" ? (
+                        <>
+                          <div
+                            className={styles.richText}
+                            dangerouslySetInnerHTML={{
+                              __html: registroCalificadoContent.introduccionHtml,
+                            }}
+                          />
+                          <div className={styles.registroTables}>
+                            <details className={styles.registroTable}>
+                              <summary>Condiciones de calidad del programa</summary>
+                              <div
+                                className={styles.richText}
+                                dangerouslySetInnerHTML={{
+                                  __html: registroCalificadoContent.tabla1Html,
+                                }}
+                              />
+                            </details>
+                            <details className={styles.registroTable}>
+                              <summary>Condiciones de calidad institucionales</summary>
+                              <div
+                                className={styles.richText}
+                                dangerouslySetInnerHTML={{
+                                  __html: registroCalificadoContent.tabla2Html,
+                                }}
+                              />
+                            </details>
+                          </div>
+                          <aside
+                            className={styles.registroNote}
+                            dangerouslySetInnerHTML={{
+                              __html: registroCalificadoContent.notaHtml,
+                            }}
+                          />
+                        </>
+                      ) : seccion.id === "que-es" && registroCalificadoContent?.tipo === "legado" ? (
+                        <div
+                          className={styles.richText}
+                          dangerouslySetInnerHTML={{
+                            __html: registroCalificadoContent.contentHtml,
+                          }}
+                        />
+                      ) : (
+                        <div className={`${styles.proseCard} ${styles.gestionFallback}`}>
+                          {REGISTRO_CALIFICADO_INTRO.map((parrafo, index) => (
+                            <p key={index}>{parrafo}</p>
+                          ))}
+                        </div>
+                      )}
+                    </section>,
+                  ],
+                ],
+          ),
         )}
       />
     </article>
@@ -343,17 +372,44 @@ export default async function CurriculoCalidadPage() {
         </div>
       </div>
 
-      <div className={styles.proseCard}>
-        {ACREDITACION_INTRO.map((parrafo, index) => (
-          <p key={index}>{parrafo}</p>
-        ))}
-      </div>
-
-      <ul className={styles.pointsList}>
-        {ACREDITACION_PUNTOS.map((punto, index) => (
-          <li key={index}>{punto}</li>
-        ))}
-      </ul>
+      <AnchorNav
+        ariaLabel="Subsecciones de Acreditación"
+        items={ACREDITACION_SECCIONES}
+        panels={Object.fromEntries(
+          ACREDITACION_SECCIONES.flatMap<[string, ReactNode]>((seccion) =>
+            seccion.children
+              ? seccion.children.map<[string, ReactNode]>((child) => [
+                  child.id,
+                  <section
+                    id={child.id}
+                    className={styles.subSection}
+                    key={child.id}
+                  >
+                    <h3 className={styles.subSectionTitle}>{child.label}</h3>
+                  </section>,
+                ])
+              : [
+                  [
+                    seccion.id,
+                    <section
+                      id={seccion.id}
+                      className={styles.subSection}
+                      key={seccion.id}
+                    >
+                      <h3 className={styles.subSectionTitle}>{seccion.label}</h3>
+                      {seccion.id === "programas-acreditacion" && (
+                        <ProgramasRegistro
+                          programas={oferta.programas}
+                          noDisponible={oferta.noDisponible}
+                          tipo="acreditacion"
+                        />
+                      )}
+                    </section>,
+                  ],
+                ],
+          ),
+        )}
+      />
     </article>
   );
 
