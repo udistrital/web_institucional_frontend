@@ -110,6 +110,9 @@ export type ProseParagraph =
 
 export type SubsectionContent =
   | {
+      type: "participation";
+    }
+  | {
       type: "prose";
       paragraphs: ProseParagraph[];
       image?: { src: string; alt: string };
@@ -198,6 +201,12 @@ export type SubsectionContent =
   | {
       type: "anonymous-responses";
       records: readonly AnonymousResponse[];
+    }
+  | {
+      type: "report-library";
+    }
+  | {
+      type: "fair-events";
     }
   | {
       type: "team";
@@ -723,12 +732,7 @@ export const PQRS_ADDITIONAL_SECTIONS: Subsection[] = [
   {
     id: "participacion-ciudadana",
     label: "Participación Ciudadana",
-    content: {
-      type: "prose",
-      paragraphs: [
-        "El contenido de esta sección se agregará cuando esté disponible.",
-      ],
-    },
+    content: { type: "participation" },
   },
   {
     id: "preguntas-frecuentes",
@@ -746,30 +750,60 @@ export const PQRS_ADDITIONAL_SECTIONS: Subsection[] = [
   {
     id: "informes-gestion-pqrs",
     label: "Informes de Gestión PQRS",
-    content: {
-      type: "prose",
-      paragraphs: [
-        "El contenido de esta sección se agregará cuando esté disponible.",
-      ],
-    },
+    content: { type: "report-library" },
   },
   {
     id: "ferias-universitarias",
     label: "Ferias Universitarias",
-    content: {
-      type: "prose",
-      paragraphs: [
-        "El contenido de esta sección se agregará cuando esté disponible.",
-      ],
-    },
+    content: { type: "fair-events" },
   },
   {
     id: "boletines",
     label: "Boletines",
     content: {
-      type: "prose",
-      paragraphs: [
-        "El contenido de esta sección se agregará cuando esté disponible.",
+      type: "document-library",
+      title: "Boletines mensuales 2026",
+      image: {
+        src: "https://www.udistrital.edu.co/themes/custom/versh/images/tema/ICONO_40.jpeg",
+        alt: "Imagen decorativa de los boletines de atención al ciudadano",
+      },
+      documents: [
+        {
+          label: "Boletín mes de noviembre",
+          url: "https://reclamos.udistrital.edu.co/sites/reclamos/files/documentos/2026/Bolet%C3%ADn%2009%20-%20Unidad%20de%20Quejas%2C%20Reclamos%20y%20Atenci%C3%B3n%20al%20Ciudadano.pdf",
+        },
+        {
+          label: "Boletín mes de octubre",
+          url: "https://reclamos.udistrital.edu.co/sites/reclamos/files/documentos/2026/Bolet%C3%ADn%2008%20Unidad%20de%20Quejas%2C%20Reclamos%20y%20Atenci%C3%B3n%20al%20Ciudadano%20%281%29.pdf",
+        },
+        {
+          label: "Boletín mes de septiembre",
+          url: "https://reclamos.udistrital.edu.co/sites/reclamos/files/documentos/2026/Bolet%C3%ADn%20No.%207%20-%20Unidad%20de%20Quejas%2C%20Reclamos%20y%20Atenci%C3%B3n%20al%20Ciudadano%20%281%29.pdf",
+        },
+        {
+          label: "Boletín mes de julio",
+          url: "https://reclamos.udistrital.edu.co/sites/reclamos/files/documentos/2026/Boletin%20No.%206%20-%20JULIO%20Unidad%20de%20Quejas%2C%20Reclamos%20y%20Atenci%C3%B3n%20al%20Ciudadano%20%281%29.pdf",
+        },
+        {
+          label: "Boletín mes de junio",
+          url: "https://reclamos.udistrital.edu.co/sites/reclamos/files/documentos/2026/BOLET%C3%8DN%20N%C2%B0%2006%20-%20JUNIO%20-%20UNIDAD%20DE%20QUEJAS%20RECLAMOS%20Y%20ATENCI%C3%93N%20AL%20CIUDADANO.pdf",
+        },
+        {
+          label: "Boletín mes de mayo",
+          url: "https://reclamos.udistrital.edu.co/sites/reclamos/files/documentos/2026/BOLET%C3%8DN%20MAYO%20UQRAC%20%282%29.pdf",
+        },
+        {
+          label: "Boletín mes de abril",
+          url: "https://reclamos.udistrital.edu.co/sites/reclamos/files/documentos/2026/Boletin%20No.%203%20-%20ABRIL%20Unidad%20de%20Quejas%2C%20Reclamos%20y%20Atenci%C3%B3n%20al%20Ciudadano%20%281%29.pdf",
+        },
+        {
+          label: "Boletín mes de marzo",
+          url: "https://reclamos.udistrital.edu.co/sites/reclamos/files/documentos/2026/DERECHOS%20Y%20DEBERES%20ANTE%20LA%20CIUDADANIA.pdf",
+        },
+        {
+          label: "Boletín mes de febrero",
+          url: "https://reclamos.udistrital.edu.co/sites/reclamos/files/documentos/2026/Principales%20Tipolog%C3%ADas_0.pdf",
+        },
       ],
     },
   },

@@ -62,7 +62,11 @@ import {
   type SubsectionContent,
 } from "./content";
 import AnonymousResponsesTable from "./anonymous-responses-table";
+import FeriasUniversitarias from "./ferias-universitarias";
+import InformesGestion from "./informes-gestion";
+import ParticipacionCiudadanaContent from "./participacion-ciudadana";
 import PreguntasFrecuentesContent from "./preguntas-frecuentes.mdx";
+import PreguntasFrecuentesSearch from "./preguntas-frecuentes-search";
 import type { LucideNode } from "@/components/common/org-chart/org-chart-icons";
 import styles from "./page.module.css";
 
@@ -319,6 +323,8 @@ function SubsectionBody({
   telephoneServicePoints: TelephoneServicePoint[];
 }) {
   switch (content.type) {
+    case "participation":
+      return <ParticipacionCiudadanaContent />;
     case "prose": {
       const paragraphs = content.paragraphs.map((paragraph, index) =>
         typeof paragraph === "string" ? (
@@ -388,12 +394,16 @@ function SubsectionBody({
     }
     case "faqs":
       return (
-        <div className={styles.faqList}>
+        <PreguntasFrecuentesSearch>
           <PreguntasFrecuentesContent />
-        </div>
+        </PreguntasFrecuentesSearch>
       );
     case "anonymous-responses":
       return <AnonymousResponsesTable records={content.records} />;
+    case "report-library":
+      return <InformesGestion />;
+    case "fair-events":
+      return <FeriasUniversitarias />;
     case "functions":
       return (
         <>
