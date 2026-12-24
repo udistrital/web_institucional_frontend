@@ -6,6 +6,7 @@ export type Sede = {
   id: string;
   nombre: string;
   direccion: string;
+  horarioAtencion: string | null;
   codigoPostal: string;
   imageUrl: string | null;
   imageAlt: string;
@@ -24,6 +25,7 @@ type DrupalSedeResource = {
   attributes?: {
     title?: string | null;
     field_direccion?: string | null;
+    field_horario_de_atencion?: string | null;
     field_codigo_postal?: string | null;
     field_ultima_actualizacion?: string | null;
   };
@@ -85,6 +87,7 @@ function mapSede(
     id: resource.id || `sede-${index}`,
     nombre,
     direccion: attributes?.field_direccion?.trim() || "Dirección no disponible",
+    horarioAtencion: attributes?.field_horario_de_atencion?.trim() || null,
     codigoPostal:
       attributes?.field_codigo_postal?.trim() || "No especificado",
     imageUrl: resolveUrl(imageFile?.attributes?.uri?.url, getPublicBaseUrl()),

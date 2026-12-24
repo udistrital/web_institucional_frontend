@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useId, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useId,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -33,6 +39,8 @@ type PerfilCardProps = {
   mostrarTrayectoria?: boolean;
   /** Rótulo sobre el cargo en la variante `tarjeta`. */
   etiquetaPuesto?: string;
+  /** Contenido adicional que forma parte de la tarjeta del perfil. */
+  children?: ReactNode;
 };
 
 export default function PerfilCard({
@@ -40,6 +48,7 @@ export default function PerfilCard({
   variante = "tarjeta",
   mostrarTrayectoria = true,
   etiquetaPuesto = "Cargo",
+  children,
 }: PerfilCardProps) {
   const [isOpen, setIsOpen] = useState(false);
   const reduceMotion = useReducedMotion();
@@ -132,6 +141,7 @@ export default function PerfilCard({
               {perfil.puesto}
             </p>
           )}
+          {children}
 
           {modalActivo && (
             <button

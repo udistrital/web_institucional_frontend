@@ -155,7 +155,8 @@ export async function getFaculties(): Promise<Faculty[]> {
     return (json.data ?? []).map((faculty) =>
       mapFaculty(faculty, included, imageBaseUrl),
     );
-  } catch {
+  } catch (error) {
+    console.error("No se pudieron cargar las facultades desde Drupal:", error);
     return fallbackFaculties;
   }
 }
