@@ -1,40 +1,46 @@
-"use client";
+import HeaderContainerClient from "./header-container-client";
+import {
+  mainNavigation,
+  type ServiceProfile,
+} from "@/navegation/audience_services";
+import { getServiciosPorPerfil } from "@/services/servicios";
 
-import { useEffect, useRef } from "react";
-import AudienceNav from "./audience-nav/audience-nav";
-import Header from "./header";
+const PROFILE_SERVICE_KEYS = {
+  Aspirantes: "aspirantes",
+  Estudiantes: "estudiantes",
+  Administrativos: "administrativos",
+  Docentes: "docentes",
+  Egresados: "egresados",
+} as const;
 
-export default function HeaderContainer() {
-  const headerRef = useRef<HTMLDivElement>(null);
-
-  // Mide el alto real de la sección fija del header (escudo+menú+buscador) y lo
-  // publica en la variable CSS --header-h del :root. Así las barras sticky de
-  // las páginas (p. ej. .sectionNav de sobre-nosotros) se anclan justo debajo
-  // del header sin dejar hueco ni quedar tapadas, en cualquier breakpoint.
-  useEffect(() => {
-    const el = headerRef.current;
-    if (!el) return;
-
-    const apply = () => {
-      const h = Math.round(el.getBoundingClientRect().height);
-      document.documentElement.style.setProperty("--header-h", `${h}px`);
-    };
-
-    apply();
-    const observer = new ResizeObserver(apply);
-    observer.observe(el);
-    window.addEventListener("resize", apply);
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", apply);
-    };
-  }, []);
-
-  return (
-    <>
-      <AudienceNav />
-      <Header ref={headerRef} />
-    </>
+export default async function HeaderContainer() {
+  const serviceEntries = await Promise.all(
+    Object.entries(PROFILE_SERVICE_KEYS).map(async ([label, perfil]) => {
+      const servicios = await getServiciosPorPerfil(perfil);
+      return [
+        label,
+        servicios.map<ServiceProfile>((servicio) => ({
+          label: servicio.nombre,
+          href: servicio.enlace || "#",
+          image: servicio.imageUrl ?? undefined,
+          overviewLabel: servicio.descripcion ?? undefined,
+        })),
+      ] as const;
+    }),
   );
+
+  const serviciosPorPerfil = new Map(serviceEntries);
+  const profiles = mainNavigation
+    .filter((profile) => profile.label.toLowerCase() !== "visitantes")
+    .map((profile) => {
+      const drupalServices = serviciosPorPerfil.get(profile.label) ?? [];
+      if (!drupalServices.length) return profile;
+
+      return {
+        ...profile,
+        children: [...(profile.children ?? []), ...drupalServices],
+      };
+    });
+
+  return <HeaderContainerClient profiles={profiles} />;
 }
