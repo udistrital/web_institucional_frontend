@@ -44,7 +44,7 @@
   width: 100%;
 }
 .card .imageWrapper {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 9;
 }
 .carousel .imageWrapper {
   aspect-ratio: 16 / 10;

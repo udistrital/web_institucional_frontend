@@ -26,14 +26,23 @@ export default function Tarjet({
   const base = variant === "carousel" ? styles.carousel : styles.card;
   const cardClassName = [base, className].filter(Boolean).join(" ");
 
+  // Los servicios administrados en Drupal pueden apuntar a sitios externos;
+  // en ese caso se abren en una pestaña nueva. Los enlaces internos siguen
+  // usando la navegación normal del cliente.
+  const isExternal = /^(https?:)?\/\//i.test(service.href);
+
   return (
-    <Link className={cardClassName} href={service.href}>
+    <Link
+      className={cardClassName}
+      href={service.href}
+      {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+    >
       <div className={styles.imageWrapper}>
         {service.image ? (
           <Image
             className={styles.image}
             src={service.image}
-            alt=""
+            alt={service.overviewLabel ? "" : service.label}
             fill
             sizes={
               variant === "carousel"
