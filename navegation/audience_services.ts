@@ -6,7 +6,7 @@
 export type ProfileIcon =
   | "aspirantes"
   | "estudiantes"
-  | "educadores"
+  | "docentes"
   | "administrativos"
   | "egresados"
   | "visitantes"
@@ -57,33 +57,33 @@ export const mainNavigation: ServiceProfile[] = [
     ],
   },
   {
-    label: "Educadores",
-    href: "/perfiles/educadores",
+    label: "Docentes",
+    href: "/perfiles/docentes",
     image: "/image/soy docente.jpeg",
-    overviewLabel: "Servicios para educadores",
-    icon: "educadores",
+    overviewLabel: "Servicios para docentes",
+    icon: "docentes",
     layout: "columns",
     children: [
-      { label: "Movilidad academica", href: "/perfiles/educadores/mobilidad-academica" },
-      { label: "Sistema de gestion academica-Acceso docente y administrativos", href: "/perfiles/educadores/sga-admin" },
-      { label: "sistema integrado de gestion", href: "/perfiles/educadores/SIGUD" },
-      { label: "Sistema de investigacopn SICIUD", href: "/perfiles/educadores/SICIUD" },
-      { label: "Aulas virtuales posgrado", href: "/perfiles/educadores/aulas-virtuales-posgrado" },
-      { label: "Aulas virtuales pregrado", href: "/perfiles/educadores/aulas-virtuales-pregrado" },
-      { label: "Encuestas", href: "/perfiles/educadores/encuestas" },
-      { label: "Microsoft", href: "/perfiles/educadores/microsoft" },
-      { label: "Catalogo en linea", href: "/perfiles/educadores/catalogo-en-linea" },
-      { label: "Grupos de investigacion", href: "/perfiles/educadores/grupos-de-investigacion" },
-      { label: "correo institucional", href: "/perfiles/educadores/correo-institucional" },
-      { label: "Revistas cientificas", href: "/perfiles/educadores/revistas-cientificas" },
-      { label: "instelgencia institucional (BIS)", href: "/perfiles/educadores/BIS" },
-      { label: "Biblioteca digital", href: "/perfiles/educadores/b-digital" },
-      { label: "Laboratorios", href: "/perfiles/educadores/laboratorios" },
-      { label: "Antivirus", href: "/perfiles/educadores/antivirus" },
-      { label: "Servicio de descubrimiento", href: "/perfiles/educadores/servicio-de-descubrimiento" },
-      { label: "Campus virtual", href: "/perfiles/educadores/campus-virtual" },
-      { label: "Sermillero de investigacion", href: "/perfiles/educadores/sermillero-de-investigacion" },
-      { label: "Sistema de conceptos legales", href: "/perfiles/educadores/sistema-de-conceptos-legales" }
+      { label: "Movilidad academica", href: "/perfiles/docentes/mobilidad-academica" },
+      { label: "Sistema de gestion academica-Acceso docente y administrativos", href: "/perfiles/docentes/sga-admin" },
+      { label: "sistema integrado de gestion", href: "/perfiles/docentes/SIGUD" },
+      { label: "Sistema de investigacopn SICIUD", href: "/perfiles/docentes/SICIUD" },
+      { label: "Aulas virtuales posgrado", href: "/perfiles/docentes/aulas-virtuales-posgrado" },
+      { label: "Aulas virtuales pregrado", href: "/perfiles/docentes/aulas-virtuales-pregrado" },
+      { label: "Encuestas", href: "/perfiles/docentes/encuestas" },
+      { label: "Microsoft", href: "/perfiles/docentes/microsoft" },
+      { label: "Catalogo en linea", href: "/perfiles/docentes/catalogo-en-linea" },
+      { label: "Grupos de investigacion", href: "/perfiles/docentes/grupos-de-investigacion" },
+      { label: "correo institucional", href: "/perfiles/docentes/correo-institucional" },
+      { label: "Revistas cientificas", href: "/perfiles/docentes/revistas-cientificas" },
+      { label: "instelgencia institucional (BIS)", href: "/perfiles/docentes/BIS" },
+      { label: "Biblioteca digital", href: "/perfiles/docentes/b-digital" },
+      { label: "Laboratorios", href: "/perfiles/docentes/laboratorios" },
+      { label: "Antivirus", href: "/perfiles/docentes/antivirus" },
+      { label: "Servicio de descubrimiento", href: "/perfiles/docentes/servicio-de-descubrimiento" },
+      { label: "Campus virtual", href: "/perfiles/docentes/campus-virtual" },
+      { label: "Sermillero de investigacion", href: "/perfiles/docentes/sermillero-de-investigacion" },
+      { label: "Sistema de conceptos legales", href: "/perfiles/docentes/sistema-de-conceptos-legales" }
     ],
   },
   {

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 const profileLabels = [
   "Aspirantes",
   "Estudiantes",
-  "Educadores",
+  "Docentes",
   "Administrativos",
   "Egresados",
   "Visitantes",
