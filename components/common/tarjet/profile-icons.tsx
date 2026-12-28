@@ -83,7 +83,7 @@ function VisitantesIcon() {
 const icons: Record<ProfileIcon, () => React.ReactElement> = {
   aspirantes: AspirantesIcon,
   estudiantes: EstudiantesIcon,
-  educadores: EducadoresIcon,
+  docentes: EducadoresIcon,
   administrativos: AdministrativosIcon,
   egresados: EgresadosIcon,
   visitantes: VisitantesIcon,

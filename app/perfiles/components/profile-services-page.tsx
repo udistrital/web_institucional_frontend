@@ -13,14 +13,14 @@ import styles from "./profile-services-page.module.css";
 
 type ProfileLabel =
   | "Estudiantes"
-  | "Educadores"
+  | "Docentes"
   | "Administrativos"
   | "Egresados";
 
 /** Relación entre la etiqueta visible del perfil y su llave en Drupal. */
 const PERFIL_SERVICIO: Record<ProfileLabel, PerfilServicio> = {
   Estudiantes: "estudiantes",
-  Educadores: "educadores",
+  Docentes: "docentes",
   Administrativos: "administrativos",
   Egresados: "egresados",
 };

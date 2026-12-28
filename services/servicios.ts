@@ -11,7 +11,7 @@ import {
  * Servicios por perfil, publicados desde Drupal en el contenido `servicio`.
  *
  * Cada nodo `servicio` tiene un booleano por perfil (administrativos,
- * aspirantes, egresados, estudiantes y educadores). Cuando ese booleano está
+ * aspirantes, egresados, estudiantes y docentes). Cuando ese booleano está
  * activo (1), el servicio se muestra en la página de ese perfil.
  */
 const TIPO_CONTENIDO = "servicio";
@@ -30,7 +30,7 @@ export type PerfilServicio =
   | "aspirantes"
   | "egresados"
   | "estudiantes"
-  | "educadores";
+  | "docentes";
 
 /**
  * Mapa entre el perfil y su booleano en Drupal. Los nombres de campo se
@@ -41,7 +41,7 @@ const CAMPO_BOOLEANO: Record<PerfilServicio, string> = {
   aspirantes: "field_aspirantes",
   egresados: "field_egresados_servicios",
   estudiantes: "field_estudiantes_servicios",
-  educadores: "field_pofesores",
+  docentes: "field_docentes",
 };
 
 export type Servicio = {
