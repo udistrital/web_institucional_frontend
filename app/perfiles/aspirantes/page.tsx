@@ -4,12 +4,24 @@ import BreadCrumbs from "@/components/common/bread-crumbs/bread-crumbs";
 import InfoCard from "./components/InfoCard";
 import { TramitesSection } from "./components/tramites";
 import Buttomsheet from "./components/buttomSheet/buttomSheet";
+import Tarjet from "@/components/common/tarjet/tarjet";
+import { getServiciosPorPerfil } from "@/services/servicios";
+import type { ServiceProfile } from "@/navegation/audience_services";
+import profileStyles from "../components/profile-services-page.module.css";
 
 export const metadata: Metadata = {
   title: "Servicios - Aspirantes",
 };
 
-export default function ServiciosAspirantesPage() {
+export default async function ServiciosAspirantesPage() {
+  // Servicios adicionales administrados desde Drupal (contenido `servicio`).
+  const serviciosDrupal = await getServiciosPorPerfil("aspirantes");
+  const drupalServices: ServiceProfile[] = serviciosDrupal.map((servicio) => ({
+    label: servicio.nombre,
+    href: servicio.enlace || "#",
+    image: servicio.imageUrl ?? undefined,
+    overviewLabel: servicio.descripcion ?? undefined,
+  }));
   return (
     <main>
       <Hero
@@ -79,6 +91,25 @@ export default function ServiciosAspirantesPage() {
           </Buttomsheet>
         </div>
       </section>
+
+      {drupalServices.length > 0 ? (
+        <section
+          className="max-w-7xl mx-auto px-6 pb-12"
+          aria-labelledby="servicios-drupal-title"
+        >
+          <h2
+            id="servicios-drupal-title"
+            className="text-xl sm:text-2xl font-semibold tracking-wide text-[#1a1a1a] mb-4"
+          >
+            Servicios
+          </h2>
+          <div className={profileStyles.grid}>
+            {drupalServices.map((service) => (
+              <Tarjet key={service.href} service={service} />
+            ))}
+          </div>
+        </section>
+      ) : null}
     </main>
   );
 }
