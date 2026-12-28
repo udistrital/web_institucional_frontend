@@ -45,16 +45,6 @@ export const mainNavigation: ServiceProfile[] = [
     overviewLabel: "Servicios para estudiantes",
     icon: "estudiantes",
     layout: "columns",
-    children: [
-      { label: "Sistema de gestion academica", href: "/perfiles/estudiantes/sga" },
-      { label: "Salud", href: "/perfiles/estudiantes/salud"},
-      { label: "Apoyo alimentario", href: "/perfiles/estudiantes/museos" },
-      { label: "Comite institucional de curriculo", href: "/perfiles/estudiantes/apoyo-alimentario"},
-      { label: "Deportes", href: "/perfiles/estudiantes/bienestar" },
-      { label: "Mesa de dialogo", href: "/perfiles/estudiantes/mesa-de-dialogo" },
-      { label: "Distrinautas", href: "/perfiles/estudiantes/distrinautas" },
-      { label: "Reliquidacion de matricula", href: "/perfiles/estudiantes/reliquidacion-de-matricula" }
-    ],
   },
   {
     label: "Docentes",

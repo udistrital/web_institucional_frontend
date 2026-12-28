@@ -3,7 +3,10 @@
 import { useState, useRef, useEffect } from "react"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 
-import { mainNavigation } from "@/navegation/audience_services"
+import {
+  mainNavigation,
+  type ServiceProfile,
+} from "@/navegation/audience_services"
 
 import { ProfileIconGlyph } from "@/components/common/tarjet/profile-icons"
 import { audienceDropdownVariants } from "../dropdown-motion"
@@ -102,7 +105,7 @@ const surveyUrl =
   "https://medicionservicio.alcaldiabogota.gov.co/f/USSPUKyo7g5wBR0wgofvcPUsfZXIb9Z?st=WqD7yoLZRrFBIVrIjJaL95jMmWPN!t1B3tvPJdy0Jfi180wSRZcyhSpGKp8eRLdU&d[/data/mod1/gp0/p0]=2&d[/data/mod1/gp0/p00]=7&d[/data/mod1/gp1/p3]=4&d[/data/mod1/gp1/p4]=70&d[/data/mod1/gp1/p01]=&d[/data/mod1/gp1/c5]=19"
 
 // Roles mostrados en el menú de perfiles (se excluye "Visitantes").
-const profiles = mainNavigation.filter(
+const defaultProfiles = mainNavigation.filter(
   (profile) => profile.label.toLowerCase() !== "visitantes",
 )
 
@@ -128,7 +131,11 @@ function ServiceIcon() {
   )
 }
 
-export default function AudienceNav() {
+export default function AudienceNav({
+  profiles = defaultProfiles,
+}: {
+  profiles?: ServiceProfile[];
+}) {
   const [open, setOpen] = useState(false)
   // activeHref vacío = aún no se eligió un rol (el panel muestra solo perfiles).
   const [activeHref, setActiveHref] = useState<string>("")
