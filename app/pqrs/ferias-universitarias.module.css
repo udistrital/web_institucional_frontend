@@ -134,6 +134,7 @@
 }
 
 .yearBadge {
+  align-self: flex-start;
   background: rgb(140 25 25 / 8%);
   border-radius: 3px;
   color: var(--institutional-red);
@@ -165,14 +166,19 @@
   overflow: hidden;
 }
 
-.gallery a {
+.photoButton {
+  background: #f1f0ec;
+  border: 0;
   border-radius: 3px;
+  cursor: zoom-in;
   display: block;
   height: 100%;
   overflow: hidden;
+  padding: 0;
+  width: 100%;
 }
 
-.gallery a:focus-visible {
+.photoButton:focus-visible {
   outline: 3px solid var(--institutional-red);
   outline-offset: -3px;
 }
@@ -187,7 +193,7 @@
   width: 100%;
 }
 
-.gallery a:hover img {
+.photoButton:hover img {
   transform: scale(1.025);
 }
 
@@ -215,8 +221,112 @@
   min-width: 12rem;
 }
 
+/* ---- Tarjetas de resumen en Inicio ---- */
+.summaryGrid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.summaryGrid > li {
+  display: flex;
+  min-width: 0;
+}
+
+.summaryCard {
+  background: #fff;
+  border-top: 4px solid var(--institutional-gold);
+  box-shadow: 0 5px 18px rgb(0 0 0 / 8%);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.summaryPhotoButton {
+  aspect-ratio: 16 / 9;
+  background: #f1f0ec;
+  border: 0;
+  cursor: zoom-in;
+  display: block;
+  overflow: hidden;
+  padding: 0;
+  position: relative;
+  width: 100%;
+}
+
+.summaryPhotoButton:focus-visible {
+  outline: 3px solid var(--institutional-red);
+  outline-offset: -3px;
+}
+
+.summaryPhoto {
+  object-fit: cover;
+  transition: transform 200ms ease;
+}
+
+.summaryPhotoButton:hover .summaryPhoto {
+  transform: scale(1.03);
+}
+
+.photoCountBadge {
+  background: rgb(20 20 20 / 76%);
+  border-radius: 999px;
+  bottom: 0.65rem;
+  color: #fff;
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 0.25rem 0.6rem;
+  position: absolute;
+  right: 0.65rem;
+}
+
+.summaryBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: clamp(1.1rem, 2.2vw, 1.4rem);
+}
+
+.summaryTitle {
+  color: #202124;
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: var(--fs-base);
+  font-weight: 700;
+  line-height: 1.35;
+  margin: 0;
+}
+
+.summaryDescription {
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  color: #454545;
+  display: -webkit-box;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  margin: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 960px) {
+  .summaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 760px) {
   .eventGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .summaryGrid {
     grid-template-columns: 1fr;
   }
 }
@@ -228,11 +338,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gallery img {
+  .gallery img,
+  .summaryPhoto {
     transition: none;
   }
 
-  .gallery a:hover img {
+  .photoButton:hover img,
+  .summaryPhotoButton:hover .summaryPhoto {
     transform: none;
   }
 }

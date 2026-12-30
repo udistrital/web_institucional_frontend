@@ -1,0 +1,369 @@
+.catalog {
+  display: grid;
+  gap: 1.1rem;
+  max-width: 70rem;
+}
+
+.introduction {
+  color: #454545;
+  font-size: var(--fs-base);
+  line-height: 1.6;
+  margin: 0;
+  max-width: 60rem;
+}
+
+.filters {
+  align-items: end;
+  background: #fff;
+  border: 1px solid #e8e4dc;
+  border-left: 4px solid var(--institutional-gold);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 6%);
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: minmax(0, 1fr) minmax(11rem, 0.32fr);
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+}
+
+.searchField,
+.yearField {
+  color: #333;
+  display: grid;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.searchField input,
+.yearField select {
+  background: #fff;
+  border: 1px solid #b9b9b9;
+  border-radius: 4px;
+  color: #202124;
+  font: inherit;
+  font-weight: 400;
+  min-height: 2.8rem;
+  min-width: 0;
+  padding: 0.6rem 0.75rem;
+  width: 100%;
+}
+
+.searchField input:focus-visible,
+.yearField select:focus-visible {
+  border-color: var(--institutional-red);
+  outline: 3px solid rgb(140 25 25 / 18%);
+  outline-offset: 1px;
+}
+
+.resultsToolbar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  justify-content: space-between;
+}
+
+.resultsCount {
+  color: #555;
+  font-size: var(--fs-sm);
+  margin: 0;
+}
+
+.clearButton {
+  background: #fff;
+  border: 1px solid var(--institutional-red);
+  border-radius: 4px;
+  color: var(--institutional-red);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  min-height: 2.6rem;
+  padding: 0.55rem 0.9rem;
+}
+
+.clearButton:hover {
+  background: rgb(140 25 25 / 6%);
+}
+
+.clearButton:focus-visible {
+  outline: 3px solid rgb(140 25 25 / 18%);
+  outline-offset: 2px;
+}
+
+.emptyState {
+  background: #fff;
+  border-left: 4px solid var(--institutional-gold);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 6%);
+  color: #454545;
+  margin: 0;
+  padding: 1.25rem;
+}
+
+/* ---- Cuadrículas de tarjetas (Inicio = 3 cols, Catálogo = 2 cols) ---- */
+.summaryGrid,
+.catalogGrid {
+  display: grid;
+  gap: 1.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.summaryGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.catalogGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.summaryGrid > li,
+.catalogGrid > li {
+  display: flex;
+  min-width: 0;
+}
+
+/* ---- Tarjeta editorial estilo Noticias ---- */
+.card {
+  background: #faf9f6;
+  border: 1px solid #e6e2da;
+  border-radius: 8px;
+  border-top: 4px solid var(--institutional-gold);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 5%);
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  transition: background-color 200ms ease, box-shadow 220ms ease,
+    transform 220ms ease;
+}
+
+.card:hover {
+  background: #fff;
+  box-shadow: 0 12px 28px rgb(0 0 0 / 12%);
+  transform: translateY(-4px);
+}
+
+.cardLink {
+  color: inherit;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  text-decoration: none;
+}
+
+.cardLink:focus-visible {
+  outline: 3px solid var(--institutional-red);
+  outline-offset: -3px;
+}
+
+.cardImageFrame {
+  aspect-ratio: 16 / 9;
+  background: #f1f0ec;
+  overflow: hidden;
+  position: relative;
+}
+
+.cardImage {
+  object-fit: cover;
+  transition: transform 240ms ease;
+}
+
+.card:hover .cardImage {
+  transform: scale(1.03);
+}
+
+.cardVisualCover {
+  align-items: center;
+  background: #f1eee7;
+  border-bottom: 1px solid #e5e0d6;
+  display: flex;
+  gap: 0.85rem;
+  overflow: hidden;
+  padding: 0.95rem 1.35rem;
+  position: relative;
+}
+
+.cardVisualCover::after {
+  color: rgb(140 25 25 / 7%);
+  content: "UD";
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: 3.5rem;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+  position: absolute;
+  right: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.cardCoverIcon {
+  align-items: center;
+  background: rgb(140 25 25 / 10%);
+  border-radius: 9px;
+  color: var(--institutional-red);
+  display: flex;
+  flex-shrink: 0;
+  height: 2.5rem;
+  justify-content: center;
+  width: 2.5rem;
+}
+
+.cardCoverIcon svg {
+  height: 1.3rem;
+  width: 1.3rem;
+}
+
+.cardCoverText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.cardCoverEdition {
+  color: var(--institutional-red);
+  font-size: var(--fs-2xs);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cardCoverPeriod {
+  color: #202124;
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.cardBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: clamp(1.2rem, 2.4vw, 1.55rem);
+}
+
+.cardMetaRow {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  justify-content: space-between;
+}
+
+.periodBadge {
+  align-items: center;
+  background: rgb(140 25 25 / 9%);
+  border-radius: 4px;
+  color: var(--institutional-red);
+  display: inline-flex;
+  font-size: var(--fs-2xs);
+  font-weight: 800;
+  gap: 0.35rem;
+  letter-spacing: 0.05em;
+  padding: 0.25rem 0.55rem;
+  text-transform: uppercase;
+}
+
+.periodBadge svg {
+  height: 0.9rem;
+  width: 0.9rem;
+}
+
+.dateText {
+  color: #777;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.cardTitle {
+  color: #1a1a1a;
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: var(--fs-md);
+  font-weight: 700;
+  line-height: 1.35;
+  margin: 0;
+  transition: color 160ms ease;
+}
+
+.card:hover .cardTitle {
+  color: var(--institutional-red);
+}
+
+.cardSummary {
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  color: #454545;
+  display: -webkit-box;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  margin: 0;
+  overflow: hidden;
+}
+
+.readMore {
+  align-items: center;
+  color: var(--institutional-red);
+  display: inline-flex;
+  font-size: var(--fs-2xs);
+  font-weight: 800;
+  gap: 0.35rem;
+  letter-spacing: 0.05em;
+  margin-top: auto;
+  padding-top: 0.35rem;
+  text-transform: uppercase;
+}
+
+.readMoreArrow {
+  height: 0.95rem;
+  transition: transform 200ms ease;
+  width: 0.95rem;
+}
+
+.card:hover .readMoreArrow {
+  transform: translateX(4px);
+}
+
+@media (max-width: 960px) {
+  .summaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .catalogGrid,
+  .summaryGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .filters {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .cardImage,
+  .cardTitle,
+  .readMoreArrow {
+    transition: none;
+  }
+
+  .card:hover {
+    transform: none;
+  }
+
+  .card:hover .cardImage,
+  .card:hover .readMoreArrow {
+    transform: none;
+  }
+}

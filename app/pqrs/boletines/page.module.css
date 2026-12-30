@@ -1,0 +1,67 @@
+.page {
+  background: #f7f7f5;
+  min-height: 70vh;
+}
+
+.content {
+  margin: 0 auto;
+  max-width: 1200px;
+  padding: clamp(1.5rem, 3vw, 2.5rem) max(2vw, 1rem) clamp(3rem, 6vw, 5rem);
+  width: 100%;
+}
+
+.backLink {
+  align-items: center;
+  color: var(--institutional-red);
+  display: inline-flex;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  gap: 0.5rem;
+  letter-spacing: 0.04em;
+  margin-bottom: 1.5rem;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: color 200ms ease;
+}
+
+.backLink:hover {
+  color: #000;
+}
+
+.backIcon {
+  height: 1rem;
+  transition: transform 250ms ease;
+  width: 1rem;
+}
+
+.backLink:hover .backIcon {
+  transform: translateX(-4px);
+}
+
+.eyebrow {
+  color: var(--institutional-red);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  margin: 0 0 0.5rem;
+  text-transform: uppercase;
+}
+
+.title {
+  color: #202124;
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
+  line-height: 1.15;
+  margin: 0 0 1.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backLink,
+  .backIcon {
+    transition: none;
+  }
+
+  .backLink:hover .backIcon {
+    transform: none;
+  }
+}
