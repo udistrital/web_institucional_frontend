@@ -135,17 +135,28 @@ export default function SectionTabs<Id extends string>({
    * dejamos que el navegador restaure la posición que ya tenía guardada.
    */
   useIsomorphicLayoutEffect(() => {
-    const aplicarHash = () => {
-      const id = window.location.hash.replace("#", "");
+    const aplicarHash = (desplazar: boolean) => {
+      const [id] = window.location.hash.replace("#", "").split("/");
       if (id && esIdValido(id)) {
-        setActivo(id);
+        setActivo((actual) => {
+          if (desplazar) {
+            setStuck(true);
+            if (actual === id) {
+              desplazarAlBloque();
+            } else {
+              debeDesplazar.current = true;
+            }
+          }
+          return id;
+        });
       }
     };
 
-    aplicarHash();
-    window.addEventListener("hashchange", aplicarHash);
-    return () => window.removeEventListener("hashchange", aplicarHash);
-  }, [esIdValido]);
+    aplicarHash(false);
+    const alCambiarHash = () => aplicarHash(true);
+    window.addEventListener("hashchange", alCambiarHash);
+    return () => window.removeEventListener("hashchange", alCambiarHash);
+  }, [desplazarAlBloque, esIdValido]);
 
   /**
    * Detecta cuándo la barra de pestañas queda pegada bajo el header. Cuando su

@@ -68,6 +68,38 @@ export default function AnchorNav({
     items.find((item) => item.id === activeId)?.label ??
     "Secciones";
 
+  const updateHashSubId = (nextSubId: string) => {
+    if (typeof window === "undefined") return;
+    const [tabId] = window.location.hash.replace("#", "").split("/");
+    if (tabId) {
+      window.history.replaceState(null, "", `#${tabId}/${nextSubId}`);
+    }
+  };
+
+  useEffect(() => {
+    const applySubHash = (scroll: boolean) => {
+      const [, subId] = window.location.hash.replace("#", "").split("/");
+      if (!subId || !Object.prototype.hasOwnProperty.call(panels, subId)) {
+        return;
+      }
+      if (scroll) {
+        shouldScrollRef.current = true;
+      }
+      setActiveId(subId);
+      if (groups) {
+        const parentGroup = groups.find((group) =>
+          group.items.some((item) => item.id === subId),
+        );
+        setExpandedGroupId(parentGroup?.id ?? null);
+      }
+    };
+
+    applySubHash(false);
+    const onHashChange = () => applySubHash(true);
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, [groups, panels]);
+
   useEffect(() => {
     if (!shouldScrollRef.current) return;
     shouldScrollRef.current = false;
@@ -134,6 +166,7 @@ export default function AnchorNav({
                             setIsMobileNavOpen(false);
                             if (hasPanel) {
                               shouldScrollRef.current = true;
+                              updateHashSubId(group.id);
                               setActiveId(group.id);
                             }
                           }}
@@ -189,6 +222,7 @@ export default function AnchorNav({
                                     }
                                     onClick={() => {
                                       shouldScrollRef.current = true;
+                                      updateHashSubId(item.id);
                                       setActiveId(item.id);
                                       setIsMobileNavOpen(false);
                                     }}
@@ -222,6 +256,7 @@ export default function AnchorNav({
                       aria-current={activeId === item.id ? "true" : undefined}
                       onClick={() => {
                         shouldScrollRef.current = true;
+                        updateHashSubId(item.id);
                         setActiveId(item.id);
                         setIsMobileNavOpen(false);
                       }}
