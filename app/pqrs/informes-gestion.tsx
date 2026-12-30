@@ -1,7 +1,9 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
-import DocumentCard from "@/components/common/document-card/document-card";
+import DocumentCard, {
+  getDocumentKindFromUrl,
+} from "@/components/common/document-card/document-card";
 import { normalizarBusqueda } from "@/lib/filtros";
 import {
   REPORT_CATEGORIES,
@@ -18,16 +20,6 @@ function getCategoryLabel(category: ReportCategory): string {
   return (
     REPORT_CATEGORIES.find((option) => option.id === category)?.label ?? category
   );
-}
-
-function getDocumentKind(path: string): "pdf" | "doc" | "pptx" | "enlace" {
-  const normalizedPath = path.toLowerCase();
-  if (normalizedPath.endsWith(".pdf")) return "pdf";
-  if (normalizedPath.endsWith(".doc") || normalizedPath.endsWith(".docx")) {
-    return "doc";
-  }
-  if (normalizedPath.endsWith(".pptx")) return "pptx";
-  return "enlace";
 }
 
 export default function InformesGestion() {
@@ -193,7 +185,7 @@ export default function InformesGestion() {
                 {document.path ? (
                   <DocumentCard
                     href={`${RECLAMOS_BASE_URL}${document.path}`}
-                    kind={getDocumentKind(document.path)}
+                    kind={getDocumentKindFromUrl(document.path)}
                     label={document.title}
                     meta={meta}
                   />

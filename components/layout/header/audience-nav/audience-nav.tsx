@@ -37,7 +37,7 @@ const govcoLinks = [
   {
     label: "Atención",
     fullLabel: "Atención y Servicios a la Ciudadanía",
-    href: "/atencion-al-ciudadano",
+    href: "/pqrs#atencion-ciudadano-pqrs",
     icon: "atencion" as const,
   },
   {

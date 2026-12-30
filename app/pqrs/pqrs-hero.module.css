@@ -1,0 +1,64 @@
+.hero {
+  align-items: center;
+  background: #2b0909;
+  display: flex;
+  min-height: clamp(13.5rem, 25vw, 21rem);
+  overflow: hidden;
+  position: relative;
+}
+
+.hero::after {
+  background: linear-gradient(
+    90deg,
+    rgb(18 18 18 / 90%) 0%,
+    rgb(82 14 14 / 80%) 56%,
+    rgb(20 20 20 / 32%) 100%
+  );
+  content: "";
+  inset: 0;
+  position: absolute;
+}
+
+.heroBackground {
+  object-fit: cover;
+  object-position: center;
+}
+
+.heroContent {
+  margin: 0 auto;
+  max-width: 1200px;
+  padding: clamp(2rem, 4.5vw, 3.25rem) max(2vw, 1.25rem);
+  position: relative;
+  width: 100%;
+  z-index: 1;
+}
+
+.heroLogoHeading {
+  margin: 0;
+}
+
+.heroLogoHeading::after {
+  background: var(--institutional-gold);
+  content: "";
+  display: block;
+  height: 0.35rem;
+  margin-top: clamp(1rem, 2.2vw, 1.5rem);
+  width: 5rem;
+}
+
+.heroLogo {
+  display: block;
+  filter: drop-shadow(0 4px 18px rgb(0 0 0 / 35%));
+  height: auto;
+  width: min(100%, clamp(18.5rem, 48vw, 39rem));
+}
+
+@media (max-width: 640px) {
+  .hero::after {
+    background: linear-gradient(
+      90deg,
+      rgb(18 18 18 / 90%) 0%,
+      rgb(82 14 14 / 78%) 100%
+    );
+  }
+}

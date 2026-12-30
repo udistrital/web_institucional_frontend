@@ -1,3 +1,10 @@
+export const FAIR_IMAGE_BASE_URL =
+  "https://reclamos.udistrital.edu.co/sites/reclamos/files";
+
+export function getFairImageUrl(path: string): string {
+  return `${FAIR_IMAGE_BASE_URL}${path}`;
+}
+
 export type FairImage = {
   path: string;
   alt: string;

@@ -1,0 +1,227 @@
+.contactSection {
+  background: #efeee9;
+  border-top: 4px solid var(--institutional-gold);
+}
+
+.container {
+  margin: 0 auto;
+  max-width: 1200px;
+  padding: clamp(2.25rem, 4.5vw, 3.5rem) max(2vw, 1rem);
+  width: 100%;
+}
+
+.heading {
+  align-items: center;
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+
+.headingIcon {
+  align-items: center;
+  background: var(--institutional-red);
+  border-radius: 50%;
+  color: #fff;
+  display: flex;
+  flex-shrink: 0;
+  height: 3rem;
+  justify-content: center;
+  width: 3rem;
+}
+
+.headingIcon svg {
+  height: 1.45rem;
+  width: 1.45rem;
+}
+
+.kicker {
+  color: var(--institutional-red);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  margin: 0 0 0.25rem;
+  text-transform: uppercase;
+}
+
+.title {
+  color: #202124;
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+  line-height: 1.15;
+  margin: 0;
+}
+
+.grid {
+  align-items: start;
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.28fr);
+}
+
+.infoCard,
+.scheduleCard {
+  background: #fff;
+  border: 1px solid #e4e0d8;
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 5%);
+  padding: clamp(1.25rem, 2.5vw, 1.75rem);
+}
+
+.blockTitle {
+  color: #1a1a1a;
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: var(--fs-md);
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.infoCard > .blockTitle {
+  border-bottom: 2px solid var(--institutional-gold);
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.6rem;
+}
+
+.contactList {
+  display: grid;
+  gap: 1.05rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.contactItem {
+  align-items: flex-start;
+  display: flex;
+  gap: 0.85rem;
+}
+
+.itemIcon {
+  align-items: center;
+  background: rgb(140 25 25 / 9%);
+  border-radius: 8px;
+  color: var(--institutional-red);
+  display: flex;
+  flex: 0 0 2.35rem;
+  height: 2.35rem;
+  justify-content: center;
+  width: 2.35rem;
+}
+
+.itemIcon svg {
+  height: 1.15rem;
+  width: 1.15rem;
+}
+
+.itemLabel {
+  color: #686868;
+  display: block;
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.15rem;
+  text-transform: uppercase;
+}
+
+.itemValue {
+  color: #202124;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.itemSubvalue {
+  color: #4a4a4a;
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  margin: 0.2rem 0 0;
+}
+
+.mailLink {
+  color: var(--institutional-red);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: var(--institutional-gold);
+  text-underline-offset: 3px;
+}
+
+.mailLink:hover,
+.mailLink:focus-visible {
+  color: #5a1010;
+}
+
+.scheduleHeader {
+  align-items: center;
+  border-bottom: 2px solid var(--institutional-gold);
+  display: flex;
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.75rem;
+}
+
+.scheduleSubtitle {
+  color: #555;
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+  margin: 0.15rem 0 0;
+}
+
+.scheduleGrid {
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.scheduleItem {
+  background: #faf9f6;
+  border: 1px solid #eae6de;
+  border-left: 3px solid var(--institutional-gold);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.85rem 1rem;
+}
+
+.sedeName {
+  color: #1a1a1a;
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.sedeDays {
+  background: rgb(140 25 25 / 8%);
+  border-radius: 4px;
+  color: var(--institutional-red);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  padding: 0.15rem 0.45rem;
+  width: fit-content;
+}
+
+.sedeHours {
+  color: #454545;
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  margin: 0;
+}
+
+@media (max-width: 960px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .scheduleGrid {
+    grid-template-columns: 1fr;
+  }
+}

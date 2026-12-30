@@ -1,15 +1,21 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Image from "next/image";
-import PageHero from "@/components/common/page-hero";
 import BreadCrumbs from "@/components/common/bread-crumbs/bread-crumbs";
 import SectionTabs from "@/components/common/section-tabs/section-tabs";
-import DocumentCard from "@/components/common/document-card/document-card";
+import DocumentCard, {
+  TIPO_LABEL,
+  getDocumentKindFromUrl,
+} from "@/components/common/document-card/document-card";
 import PerfilCard from "@/components/common/perfiles/perfil-card";
 import LucideIcon from "@/components/common/org-chart/lucide-icon-local";
 import AnchorNav from "@/components/common/anchor-nav/anchor-nav";
 import { slugFiltro } from "@/lib/filtros";
 import { getPublicBaseUrl, resolveUrl } from "@/services/api";
+import {
+  getBoletinesPqrs,
+  type BoletinPqrs,
+} from "@/services/boletines-pqrs";
 import { getFaculties, type Faculty } from "@/services/facultades";
 import { cargarSedes, type Sede } from "@/services/sedes";
 import {
@@ -62,9 +68,20 @@ import {
   type SubsectionContent,
 } from "./content";
 import AnonymousResponsesTable from "./anonymous-responses-table";
-import FeriasUniversitarias from "./ferias-universitarias";
+import BoletinesPqrsCatalog, { LatestBoletinesGrid } from "./boletines-pqrs";
+import { FAIR_EVENTS } from "./ferias-data";
+import FeriasUniversitarias, { LatestFairsGrid } from "./ferias-universitarias";
 import InformesGestion from "./informes-gestion";
+import {
+  QuickActionIcon,
+  SectionIcon,
+  type HeadingIconId,
+  type QuickActionIconId,
+} from "./icons";
+import MenuParticipaContent from "./menu-participa";
 import ParticipacionCiudadanaContent from "./participacion-ciudadana";
+import PqrsContactFooter from "./pqrs-contact-footer";
+import PqrsHero from "./pqrs-hero";
 import PreguntasFrecuentesContent from "./preguntas-frecuentes.mdx";
 import PreguntasFrecuentesSearch from "./preguntas-frecuentes-search";
 import type { LucideNode } from "@/components/common/org-chart/org-chart-icons";
@@ -103,10 +120,52 @@ const PRINCIPLE_ICONS: Record<Principle["icon"], LucideNode> = {
 };
 
 export const metadata: Metadata = {
-  title: "Atención al ciudadano - PQRS",
+  title: "Unidad de Quejas, Reclamos y Atención al Ciudadano",
   description:
-    "Consulta los canales de atención al ciudadano y la información institucional de la Universidad Distrital Francisco José de Caldas.",
+    "Consulta los canales de atención al ciudadano, boletines, ferias universitarias y la información institucional de la Unidad de Quejas, Reclamos y Atención al Ciudadano de la Universidad Distrital Francisco José de Caldas.",
 };
+
+const LATEST_BULLETINS_LIMIT = 3;
+const LATEST_FAIRS_LIMIT = 3;
+
+const HOME_QUICK_ACTIONS: {
+  id: QuickActionIconId;
+  title: string;
+  description: string;
+  href: string;
+  external?: boolean;
+}[] = [
+  {
+    id: "file-petition",
+    title: "Radicar una PQRS",
+    description:
+      "Presenta derechos de petición, quejas, reclamos o sugerencias en Bogotá Te Escucha.",
+    href: "https://bogota.gov.co/sdqs/crear-peticion",
+    external: true,
+  },
+  {
+    id: "track-petition",
+    title: "Consultar mi petición",
+    description:
+      "Revisa el estado y seguimiento de tu solicitud con tu número de radicado.",
+    href: "https://bogota.gov.co/sdqs/consultar-peticion",
+    external: true,
+  },
+  {
+    id: "service-channels",
+    title: "Puntos y canales de atención",
+    description:
+      "Ubica nuestras sedes presenciales, líneas telefónicas y medios virtuales.",
+    href: "#atencion-ciudadano-pqrs/presenciales",
+  },
+  {
+    id: "faqs",
+    title: "Preguntas frecuentes",
+    description:
+      "Resuelve inquietudes sobre admisiones, certificados, matrículas y trámites.",
+    href: "#atencion-ciudadano-pqrs/preguntas-frecuentes",
+  },
+];
 
 function getPublicResourceUrl(path: string, baseUrl: string): string {
   const url = resolveUrl(path, baseUrl);
@@ -315,16 +374,20 @@ function SubsectionBody({
   subsectionId,
   presentialServicePoints,
   telephoneServicePoints,
+  bulletins,
 }: {
   content: SubsectionContent;
   publicBaseUrl: string;
   subsectionId: string;
   presentialServicePoints: PresentialServicePoint[];
   telephoneServicePoints: TelephoneServicePoint[];
+  bulletins: readonly BoletinPqrs[];
 }) {
   switch (content.type) {
     case "participation":
       return <ParticipacionCiudadanaContent />;
+    case "menu-participa":
+      return <MenuParticipaContent />;
     case "prose": {
       const paragraphs = content.paragraphs.map((paragraph, index) =>
         typeof paragraph === "string" ? (
@@ -355,7 +418,7 @@ function SubsectionBody({
               key={link.url}
               label={link.label}
               href={getPublicResourceUrl(link.url, publicBaseUrl)}
-              kind="enlace"
+              kind={getDocumentKindFromUrl(link.url)}
             />
           ))}
         </div>
@@ -404,6 +467,8 @@ function SubsectionBody({
       return <InformesGestion />;
     case "fair-events":
       return <FeriasUniversitarias />;
+    case "bulletins":
+      return <BoletinesPqrsCatalog bulletins={bulletins} />;
     case "functions":
       return (
         <>
@@ -463,17 +528,20 @@ function SubsectionBody({
             Documentos de monitoreo y seguimiento
           </h4>
           <ul className={styles.documentsGrid}>
-            {content.documents.map((document) => (
-              <li key={document.url}>
-                <DocumentCard
-                  label={document.label}
-                  href={getPublicResourceUrl(document.url, publicBaseUrl)}
-                  kind="enlace"
-                  meta={`Actualizado el ${document.updatedAt}`}
-                  hideArrowOnMobile
-                />
-              </li>
-            ))}
+            {content.documents.map((document) => {
+              const kind = getDocumentKindFromUrl(document.url);
+              return (
+                <li key={document.url}>
+                  <DocumentCard
+                    label={document.label}
+                    href={getPublicResourceUrl(document.url, publicBaseUrl)}
+                    kind={kind}
+                    meta={`${TIPO_LABEL[kind]} · Actualizado el ${document.updatedAt}`}
+                    hideArrowOnMobile
+                  />
+                </li>
+              );
+            })}
           </ul>
         </section>
       );
@@ -505,7 +573,7 @@ function SubsectionBody({
                 <DocumentCard
                   label={document.label}
                   href={getPublicResourceUrl(document.url, publicBaseUrl)}
-                  kind="pdf"
+                  kind={getDocumentKindFromUrl(document.url)}
                 />
               </li>
             ))}
@@ -821,6 +889,7 @@ function subsectionPanels(
   publicBaseUrl: string,
   presentialServicePoints: PresentialServicePoint[],
   telephoneServicePoints: TelephoneServicePoint[],
+  bulletins: readonly BoletinPqrs[] = [],
 ): Record<string, ReactNode> {
   return Object.fromEntries(
     subsections.map((subsection) => [
@@ -840,18 +909,47 @@ function subsectionPanels(
           subsectionId={subsection.id}
           presentialServicePoints={presentialServicePoints}
           telephoneServicePoints={telephoneServicePoints}
+          bulletins={bulletins}
         />
       </section>,
     ]),
   );
 }
 
+function SectionHeading({
+  iconId,
+  kicker,
+  title,
+  titleId,
+}: {
+  iconId: HeadingIconId;
+  kicker: string;
+  title: string;
+  titleId?: string;
+}) {
+  return (
+    <div className={styles.sectionHeading}>
+      <span className={styles.sectionHeadingIcon} aria-hidden="true">
+        <SectionIcon id={iconId} />
+      </span>
+      <div>
+        <p className={styles.eyebrow}>{kicker}</p>
+        <h2 className={styles.panelTitle} id={titleId}>
+          {title}
+        </h2>
+      </div>
+    </div>
+  );
+}
+
 function InfoPanel({
+  iconId,
   title,
   kicker,
   description,
   children,
 }: {
+  iconId: HeadingIconId;
   title: string;
   kicker: string;
   description: string;
@@ -859,8 +957,7 @@ function InfoPanel({
 }) {
   return (
     <article className={styles.panel} aria-label={title}>
-      <p className={styles.eyebrow}>{kicker}</p>
-      <h2 className={styles.panelTitle}>{title}</h2>
+      <SectionHeading iconId={iconId} kicker={kicker} title={title} />
       <div className={styles.proseCard}>
         <p>{description}</p>
       </div>
@@ -871,9 +968,10 @@ function InfoPanel({
 
 export default async function PqrsPage() {
   const publicBaseUrl = getPublicBaseUrl();
-  const [faculties, sedesResult] = await Promise.all([
+  const [faculties, sedesResult, bulletins] = await Promise.all([
     getFaculties(),
     cargarSedes(),
+    getBoletinesPqrs(),
   ]);
   const presentialServicePoints = getPresentialServicePoints(
     faculties,
@@ -884,29 +982,136 @@ export default async function PqrsPage() {
     sedesResult.sedes,
   );
 
+  const latestBulletins = bulletins.slice(0, LATEST_BULLETINS_LIMIT);
+  const latestFairs = FAIR_EVENTS.slice(0, LATEST_FAIRS_LIMIT);
+
   const inicioPanel: ReactNode = (
-    <InfoPanel
-      title="Atención al ciudadano"
-      kicker="Universidad Distrital Francisco José de Caldas"
-      description="Encuentra información sobre la atención a la ciudadanía, los canales disponibles para comunicarte con la Universidad y los servicios institucionales."
-    >
-      <div className={styles.cards}>
-        <a className={styles.card} href="#atencion-ciudadano-pqrs">
-          <span className={styles.cardTitle}>Atención al ciudadano - PQRS</span>
-          <span>Conoce los canales presenciales, virtuales y telefónicos.</span>
-        </a>
-        <a className={styles.card} href="#sobre-nosotros">
-          <span className={styles.cardTitle}>Sobre nosotros</span>
-          <span>Consulta la información institucional del área.</span>
-        </a>
-      </div>
-    </InfoPanel>
+    <div className={styles.homeBands} aria-label="Inicio">
+      <section
+        className={`${styles.homeBand} ${styles.homeBandQuickActions}`}
+        aria-labelledby="inicio-accesos-title"
+      >
+        <div className={styles.homeBandInner}>
+          <p className={styles.eyebrow}>Gestión rápida</p>
+          <h2 className={styles.quickActionsHeading} id="inicio-accesos-title">
+            ¿Qué necesitas hacer hoy?
+          </h2>
+          <ul className={styles.quickActionsGrid}>
+            {HOME_QUICK_ACTIONS.map((action) => (
+              <li key={action.id}>
+                <a
+                  className={styles.quickActionCard}
+                  href={action.href}
+                  target={action.external ? "_blank" : undefined}
+                  rel={action.external ? "noopener noreferrer" : undefined}
+                >
+                  <span className={styles.quickActionIcon} aria-hidden="true">
+                    <QuickActionIcon id={action.id} />
+                  </span>
+                  <span className={styles.quickActionTitle}>
+                    {action.title}
+                  </span>
+                  <span className={styles.quickActionDescription}>
+                    {action.description}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section
+        className={`${styles.homeBand} ${styles.homeBandBulletins}`}
+        aria-labelledby="inicio-boletines-title"
+      >
+        <div className={styles.homeBandInner}>
+          <div className={styles.homeSummaryHeader}>
+            <div className={styles.homeSummaryIntro}>
+              <div className={styles.sectionHeading}>
+                <span className={styles.sectionHeadingIcon} aria-hidden="true">
+                  <SectionIcon id="bulletins" />
+                </span>
+                <div>
+                  <p className={styles.eyebrow}>Gestión y divulgación</p>
+                  <h2
+                    className={styles.subsectionTitle}
+                    id="inicio-boletines-title"
+                  >
+                    Últimos boletines
+                  </h2>
+                </div>
+              </div>
+              <p className={styles.homeSummaryDescription}>
+                Consulta las ediciones más recientes de los boletines
+                informativos mensuales publicados por la Unidad.
+              </p>
+            </div>
+            <a
+              className={styles.actionLink}
+              href="#atencion-ciudadano-pqrs/boletines"
+            >
+              Ver todos los boletines
+            </a>
+          </div>
+          <LatestBoletinesGrid bulletins={latestBulletins} />
+        </div>
+      </section>
+
+      <section
+        className={`${styles.homeBand} ${styles.homeBandFairs}`}
+        aria-labelledby="inicio-ferias-title"
+      >
+        <div className={styles.homeBandInner}>
+          <div className={styles.homeSummaryHeader}>
+            <div className={styles.homeSummaryIntro}>
+              <div className={styles.sectionHeading}>
+                <span
+                  className={`${styles.sectionHeadingIcon} ${styles.sectionHeadingIconOnRed}`}
+                  aria-hidden="true"
+                >
+                  <SectionIcon id="fairs" />
+                </span>
+                <div>
+                  <p className={`${styles.eyebrow} ${styles.eyebrowOnRed}`}>
+                    Orientación a la comunidad
+                  </p>
+                  <h2
+                    className={`${styles.subsectionTitle} ${styles.titleOnRed}`}
+                    id="inicio-ferias-title"
+                  >
+                    Últimas ferias universitarias
+                  </h2>
+                </div>
+              </div>
+              <p
+                className={`${styles.homeSummaryDescription} ${styles.descriptionOnRed}`}
+              >
+                Conoce las ferias, charlas y visitas recientes en las que la
+                Universidad comparte su oferta académica y orienta a aspirantes
+                y ciudadanía.
+              </p>
+            </div>
+            <a
+              className={`${styles.actionLink} ${styles.actionLinkOnRed}`}
+              href="#atencion-ciudadano-pqrs/ferias-universitarias"
+            >
+              Ver todas las ferias
+            </a>
+          </div>
+          <LatestFairsGrid fairs={latestFairs} />
+        </div>
+      </section>
+    </div>
   );
 
   const sobreNosotrosPanel: ReactNode = (
     <article className={styles.panel} aria-label="Sobre nosotros">
-      <p className={styles.eyebrow}>Información institucional</p>
-      <h2 className={styles.panelTitle}>Sobre nosotros</h2>
+      <SectionHeading
+        iconId="sobre-nosotros"
+        kicker="Información institucional"
+        title="Sobre nosotros"
+      />
       <AnchorNav
         ariaLabel="Secciones de Sobre nosotros"
         items={SOBRE_NOSOTROS.map(({ id, label }) => ({ id, label }))}
@@ -917,8 +1122,11 @@ export default async function PqrsPage() {
 
   const atencionPanel: ReactNode = (
     <article className={styles.panel} aria-label="Atención al ciudadano - PQRS">
-      <p className={styles.eyebrow}>Canales de atención</p>
-      <h2 className={styles.panelTitle}>Atención al ciudadano - PQRS</h2>
+      <SectionHeading
+        iconId="atencion-ciudadano-pqrs"
+        kicker="Canales de atención"
+        title="Atención al ciudadano - PQRS"
+      />
       <AnchorNav
         key="atencion-ciudadano-menu"
         ariaLabel="Canales de Atención al ciudadano - PQRS"
@@ -984,6 +1192,7 @@ export default async function PqrsPage() {
             publicBaseUrl,
             presentialServicePoints,
             telephoneServicePoints,
+            bulletins,
           ),
         }}
       />
@@ -992,6 +1201,7 @@ export default async function PqrsPage() {
 
   const tramitesPanel: ReactNode = (
     <InfoPanel
+      iconId="tramites-servicios"
       title="Trámites y servicios"
       kicker="Información para la ciudadanía"
       description="Consulta los trámites y otros procedimientos administrativos de la Universidad Distrital, así como los directorios oficiales para ampliar la información."
@@ -1049,8 +1259,11 @@ export default async function PqrsPage() {
       className={styles.panel}
       aria-label="Procesos Asociados al SIGUD"
     >
-      <p className={styles.eyebrow}>Sistema Integrado de Gestión</p>
-      <h2 className={styles.panelTitle}>Procesos Asociados al SIGUD</h2>
+      <SectionHeading
+        iconId="procesos-sigud"
+        kicker="Sistema Integrado de Gestión"
+        title="Procesos Asociados al SIGUD"
+      />
       <div className={styles.proseCard}>
         <p>
           Consulta el documento asociado al proceso de Servicio al Ciudadano.
@@ -1075,24 +1288,18 @@ export default async function PqrsPage() {
 
   return (
     <main className={styles.page}>
-      <PageHero
-        data={{
-          title: [
-            { text: "Atención al ciudadano ", accent: false },
-            { text: "- PQRS", accent: true },
-          ],
-          imageUrl: "/image/hero.jpeg",
-          imageAlt:
-            "Campus de la Universidad Distrital Francisco José de Caldas",
-        }}
-      />
+      <PqrsHero />
       <BreadCrumbs variant="onDark" />
       <SectionTabs
-        sections={SECTIONS}
+        sections={SECTIONS.map((section) => ({
+          ...section,
+          icon: <SectionIcon id={section.id} />,
+        }))}
         panels={panels}
-        ariaLabel="Secciones de Atención al ciudadano - PQRS"
+        ariaLabel="Secciones de la Unidad de Quejas, Reclamos y Atención al Ciudadano"
         contentClassName={styles.tabsContent}
       />
+      <PqrsContactFooter />
     </main>
   );
 }

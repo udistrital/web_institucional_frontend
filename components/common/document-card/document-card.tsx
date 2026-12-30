@@ -1,7 +1,7 @@
 import styles from "./document-card.module.css";
 
 /** Formato del documento. Determina el ícono/badge y el texto por defecto. */
-export type DocumentKind = "pdf" | "pptx" | "doc" | "enlace";
+export type DocumentKind = "pdf" | "pptx" | "doc" | "xlsx" | "enlace";
 
 type DocumentCardProps = {
   /** Título visible del documento. */
@@ -21,12 +21,29 @@ type DocumentCardProps = {
   hideArrowOnMobile?: boolean;
 };
 
-const TIPO_LABEL: Record<DocumentKind, string> = {
+export const TIPO_LABEL: Record<DocumentKind, string> = {
   pdf: "Documento PDF",
   pptx: "Presentación PowerPoint",
   doc: "Documento Word",
+  xlsx: "Hoja de cálculo Excel",
   enlace: "Enlace externo",
 };
+
+/** Deduce el formato de un recurso a partir de la extensión de su URL. */
+export function getDocumentKindFromUrl(url: string): DocumentKind {
+  const cleanUrl = url.split(/[?#]/)[0].toLowerCase();
+  if (cleanUrl.endsWith(".pdf")) return "pdf";
+  if (
+    cleanUrl.endsWith(".xls") ||
+    cleanUrl.endsWith(".xlsx") ||
+    cleanUrl.endsWith(".csv")
+  ) {
+    return "xlsx";
+  }
+  if (cleanUrl.endsWith(".doc") || cleanUrl.endsWith(".docx")) return "doc";
+  if (cleanUrl.endsWith(".ppt") || cleanUrl.endsWith(".pptx")) return "pptx";
+  return "enlace";
+}
 
 /** Ícono de enlace externo. */
 function ExternalLinkIcon() {
@@ -47,8 +64,35 @@ function ExternalLinkIcon() {
   );
 }
 
+/** Ícono de navegación a sección interna. */
+function InternalArrowIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M5 12h14" />
+      <path d="m12 5 7 7-7 7" />
+    </svg>
+  );
+}
+
 /** Ícono representativo del formato del documento. */
-function DocumentIcon({ kind }: { kind: DocumentKind }) {
+function DocumentIcon({
+  kind,
+  isInternalSection,
+}: {
+  kind: DocumentKind;
+  isInternalSection: boolean;
+}) {
+  if (isInternalSection) {
+    return <InternalArrowIcon />;
+  }
   if (kind === "enlace") {
     return <ExternalLinkIcon />;
   }
@@ -68,6 +112,8 @@ function DocumentIcon({ kind }: { kind: DocumentKind }) {
         <path d="M8 13h8M8 17h5" />
       ) : kind === "pptx" ? (
         <path d="M9 13h3a1.5 1.5 0 0 1 0 3H9zM9 13v6" />
+      ) : kind === "xlsx" ? (
+        <path d="M8 12h8v6H8zM8 15h8M12 12v6" />
       ) : (
         <path d="M8 13h8M8 17h5M8 9h2" />
       )}
@@ -89,6 +135,9 @@ export default function DocumentCard({
   className = "",
   hideArrowOnMobile = false,
 }: DocumentCardProps) {
+  const isInternalSection = href.startsWith("#");
+  const defaultMeta = isInternalSection ? "Ir a sección" : TIPO_LABEL[kind];
+
   return (
     <a
       className={[
@@ -99,21 +148,21 @@ export default function DocumentCard({
         .filter(Boolean)
         .join(" ")}
       href={href}
-      target="_blank"
-      rel="noopener noreferrer"
+      target={isInternalSection ? undefined : "_blank"}
+      rel={isInternalSection ? undefined : "noopener noreferrer"}
     >
       <span className={`${styles.icon} ${styles[kind]}`} aria-hidden="true">
-        <DocumentIcon kind={kind} />
+        <DocumentIcon kind={kind} isInternalSection={isInternalSection} />
       </span>
       <span className={styles.body}>
         <span className={styles.label}>{label}</span>
         {description && (
           <span className={styles.description}>{description}</span>
         )}
-        <span className={styles.meta}>{meta ?? TIPO_LABEL[kind]}</span>
+        <span className={styles.meta}>{meta ?? defaultMeta}</span>
       </span>
       <span className={styles.arrow} aria-hidden="true">
-        <ExternalLinkIcon />
+        {isInternalSection ? <InternalArrowIcon /> : <ExternalLinkIcon />}
       </span>
     </a>
   );

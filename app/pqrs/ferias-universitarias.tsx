@@ -3,13 +3,85 @@
 import { useId, useMemo, useState } from "react";
 import Image from "next/image";
 import { normalizarBusqueda } from "@/lib/filtros";
-import { FAIR_EVENTS } from "./ferias-data";
+import FairPhotoModal, { type FairModalSelection } from "./fair-photo-modal";
+import { FAIR_EVENTS, getFairImageUrl, type FairEvent } from "./ferias-data";
 import styles from "./ferias-universitarias.module.css";
 
-const RECLAMOS_FILES_BASE =
-  "https://reclamos.udistrital.edu.co/sites/reclamos/files";
 const PAGE_SIZE = 10;
 const ALL_YEARS = "todos";
+
+export function LatestFairsGrid({
+  fairs,
+}: {
+  fairs: readonly FairEvent[];
+}) {
+  const [modalSelection, setModalSelection] =
+    useState<FairModalSelection | null>(null);
+
+  return (
+    <>
+      <ul className={styles.summaryGrid}>
+        {fairs.map((fair) => {
+          const coverImage = fair.images[0];
+          const photoCount = fair.images.length;
+
+          return (
+            <li key={fair.id}>
+              <article className={styles.summaryCard}>
+                {coverImage ? (
+                  <button
+                    type="button"
+                    className={styles.summaryPhotoButton}
+                    onClick={() =>
+                      setModalSelection({ event: fair, index: 0 })
+                    }
+                    aria-haspopup="dialog"
+                    aria-label={
+                      photoCount > 1
+                        ? `Ampliar fotografías de ${fair.title} (${photoCount} fotos)`
+                        : `Ampliar fotografía de ${fair.title}`
+                    }
+                  >
+                    <Image
+                      alt={coverImage.alt}
+                      className={styles.summaryPhoto}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      src={getFairImageUrl(coverImage.path)}
+                      unoptimized
+                    />
+                    {photoCount > 1 ? (
+                      <span className={styles.photoCountBadge} aria-hidden="true">
+                        {photoCount} fotos
+                      </span>
+                    ) : null}
+                  </button>
+                ) : null}
+                <div className={styles.summaryBody}>
+                  <span className={styles.yearBadge}>{fair.year}</span>
+                  <h4 className={styles.summaryTitle}>{fair.title}</h4>
+                  <p className={styles.summaryDescription}>
+                    {fair.description}
+                  </p>
+                </div>
+              </article>
+            </li>
+          );
+        })}
+      </ul>
+
+      <FairPhotoModal
+        selection={modalSelection}
+        onClose={() => setModalSelection(null)}
+        onChangeIndex={(nextIndex) =>
+          setModalSelection((prev) =>
+            prev ? { ...prev, index: nextIndex } : null,
+          )
+        }
+      />
+    </>
+  );
+}
 
 export default function FeriasUniversitarias() {
   const searchId = useId();
@@ -17,6 +89,8 @@ export default function FeriasUniversitarias() {
   const [query, setQuery] = useState("");
   const [selectedYear, setSelectedYear] = useState(ALL_YEARS);
   const [showAll, setShowAll] = useState(false);
+  const [modalSelection, setModalSelection] =
+    useState<FairModalSelection | null>(null);
 
   const years = useMemo(
     () =>
@@ -132,15 +206,18 @@ export default function FeriasUniversitarias() {
                   }`}
                 >
                   {event.images.map((image, index) => {
-                    const imageUrl = `${RECLAMOS_FILES_BASE}${image.path}`;
+                    const imageUrl = getFairImageUrl(image.path);
 
                     return (
                       <li key={image.path}>
-                        <a
-                          aria-label={`Ver fotografía ${index + 1} de ${event.title}: ${image.alt}`}
-                          href={imageUrl}
-                          rel="noopener noreferrer"
-                          target="_blank"
+                        <button
+                          type="button"
+                          className={styles.photoButton}
+                          onClick={() =>
+                            setModalSelection({ event, index })
+                          }
+                          aria-haspopup="dialog"
+                          aria-label={`Ampliar fotografía ${index + 1} de ${event.images.length} de ${event.title}`}
                         >
                           <Image
                             alt={image.alt}
@@ -149,7 +226,7 @@ export default function FeriasUniversitarias() {
                             unoptimized
                             width={720}
                           />
-                        </a>
+                        </button>
                       </li>
                     );
                   })}
@@ -173,6 +250,16 @@ export default function FeriasUniversitarias() {
           {showAll ? "Mostrar menos" : `Mostrar todas (${filteredEvents.length})`}
         </button>
       ) : null}
+
+      <FairPhotoModal
+        selection={modalSelection}
+        onClose={() => setModalSelection(null)}
+        onChangeIndex={(nextIndex) =>
+          setModalSelection((prev) =>
+            prev ? { ...prev, index: nextIndex } : null,
+          )
+        }
+      />
     </div>
   );
 }

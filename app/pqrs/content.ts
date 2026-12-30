@@ -113,6 +113,9 @@ export type SubsectionContent =
       type: "participation";
     }
   | {
+      type: "menu-participa";
+    }
+  | {
       type: "prose";
       paragraphs: ProseParagraph[];
       image?: { src: string; alt: string };
@@ -207,6 +210,9 @@ export type SubsectionContent =
     }
   | {
       type: "fair-events";
+    }
+  | {
+      type: "bulletins";
     }
   | {
       type: "team";
@@ -644,7 +650,7 @@ export const ATENCION_CIUDADANO: Subsection[] = [
       links: [
         {
           label: "Encuesta de Percepción y Atención al Ciudadano",
-          url: "https://www.udistrital.edu.co/plataforma-de-encuestas/index.php/19856?lang=es",
+          url: "https://encuestas.udistrital.edu.co/index.php/19856?lang=es",
         },
         {
           label: "Chat para la Atención a la Ciudadanía",
@@ -731,8 +737,13 @@ export const ATENCION_CIUDADANO: Subsection[] = [
 export const PQRS_ADDITIONAL_SECTIONS: Subsection[] = [
   {
     id: "participacion-ciudadana",
-    label: "Participación Ciudadana",
+    label: "Mecanismos de Participación Ciudadana",
     content: { type: "participation" },
+  },
+  {
+    id: "menu-participa",
+    label: "Menú participa",
+    content: { type: "menu-participa" },
   },
   {
     id: "preguntas-frecuentes",
@@ -760,52 +771,7 @@ export const PQRS_ADDITIONAL_SECTIONS: Subsection[] = [
   {
     id: "boletines",
     label: "Boletines",
-    content: {
-      type: "document-library",
-      title: "Boletines mensuales 2026",
-      image: {
-        src: "https://www.udistrital.edu.co/themes/custom/versh/images/tema/ICONO_40.jpeg",
-        alt: "Imagen decorativa de los boletines de atención al ciudadano",
-      },
-      documents: [
-        {
-          label: "Boletín mes de noviembre",
-          url: "https://reclamos.udistrital.edu.co/sites/reclamos/files/documentos/2026/Bolet%C3%ADn%2009%20-%20Unidad%20de%20Quejas%2C%20Reclamos%20y%20Atenci%C3%B3n%20al%20Ciudadano.pdf",
-        },
-        {
-          label: "Boletín mes de octubre",
-          url: "https://reclamos.udistrital.edu.co/sites/reclamos/files/documentos/2026/Bolet%C3%ADn%2008%20Unidad%20de%20Quejas%2C%20Reclamos%20y%20Atenci%C3%B3n%20al%20Ciudadano%20%281%29.pdf",
-        },
-        {
-          label: "Boletín mes de septiembre",
-          url: "https://reclamos.udistrital.edu.co/sites/reclamos/files/documentos/2026/Bolet%C3%ADn%20No.%207%20-%20Unidad%20de%20Quejas%2C%20Reclamos%20y%20Atenci%C3%B3n%20al%20Ciudadano%20%281%29.pdf",
-        },
-        {
-          label: "Boletín mes de julio",
-          url: "https://reclamos.udistrital.edu.co/sites/reclamos/files/documentos/2026/Boletin%20No.%206%20-%20JULIO%20Unidad%20de%20Quejas%2C%20Reclamos%20y%20Atenci%C3%B3n%20al%20Ciudadano%20%281%29.pdf",
-        },
-        {
-          label: "Boletín mes de junio",
-          url: "https://reclamos.udistrital.edu.co/sites/reclamos/files/documentos/2026/BOLET%C3%8DN%20N%C2%B0%2006%20-%20JUNIO%20-%20UNIDAD%20DE%20QUEJAS%20RECLAMOS%20Y%20ATENCI%C3%93N%20AL%20CIUDADANO.pdf",
-        },
-        {
-          label: "Boletín mes de mayo",
-          url: "https://reclamos.udistrital.edu.co/sites/reclamos/files/documentos/2026/BOLET%C3%8DN%20MAYO%20UQRAC%20%282%29.pdf",
-        },
-        {
-          label: "Boletín mes de abril",
-          url: "https://reclamos.udistrital.edu.co/sites/reclamos/files/documentos/2026/Boletin%20No.%203%20-%20ABRIL%20Unidad%20de%20Quejas%2C%20Reclamos%20y%20Atenci%C3%B3n%20al%20Ciudadano%20%281%29.pdf",
-        },
-        {
-          label: "Boletín mes de marzo",
-          url: "https://reclamos.udistrital.edu.co/sites/reclamos/files/documentos/2026/DERECHOS%20Y%20DEBERES%20ANTE%20LA%20CIUDADANIA.pdf",
-        },
-        {
-          label: "Boletín mes de febrero",
-          url: "https://reclamos.udistrital.edu.co/sites/reclamos/files/documentos/2026/Principales%20Tipolog%C3%ADas_0.pdf",
-        },
-      ],
-    },
+    content: { type: "bulletins" },
   },
 ];
 
@@ -1087,11 +1053,6 @@ export const PQRS_DOCUMENTACION: Subsection = {
         kind: "pdf",
       },
       {
-        label: "Resolución — página informativa",
-        url: "https://reclamos.udistrital.edu.co/atencion-al-ciudadano/resolucion",
-        kind: "enlace",
-      },
-      {
         label: "Carta de trato digno",
         url: "https://reclamos.udistrital.edu.co/sites/reclamos/files/archivo-atencion/2023-09/Carta%20de%20trato%20digno%20%281%29.pdf",
         kind: "pdf",
@@ -1157,7 +1118,12 @@ export const ATENCION_CIUDADANO_MENU = [
   },
   {
     id: "participacion-ciudadana",
-    label: "Participación Ciudadana",
+    label: "Mecanismos de Participación Ciudadana",
+    items: [],
+  },
+  {
+    id: "menu-participa",
+    label: "Menú participa",
     items: [],
   },
   {
